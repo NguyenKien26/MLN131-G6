@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hộ chiếu Đại Đoàn Kết | MLN131</title>
+  <meta name="description" content="Mini challenge tương tác MLN131: Sống tốt đời, đẹp đạo - Tôn giáo đồng hành cùng dân tộc." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-ranking">
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="noise"></div>
+  <div id="sceneTransition" class="scene-transition" aria-hidden="true"></div>
+  <header class="site-header page-header">
+    <a class="brand" href="index.html" aria-label="Về trang giới thiệu">
+      <span class="brand-mark"><span>★</span></span>
+      <span><strong>Hộ chiếu Đại Đoàn Kết</strong><small>MLN131 · Chương 6 · Admin</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Điều hướng chính">
+      <a href="index.html">Giới thiệu</a>
+      <a href="ranking.html">Admin</a>
+    </nav>
+  </header>
+  <main id="top">
+
+    <section class="ranking-hero section-shell">
+      <div class="section-title">
+        <p class="eyebrow">Trang quản trị thi đấu</p>
+        <h1 class="ranking-title">Admin điều khiển & xếp hạng</h1>
+        <p>Admin xem nhóm đã tham gia phòng chờ, bấm bắt đầu để mở trận đồng loạt, sau đó upload phiếu kết quả PDF để xếp hạng.</p>
+      </div>
+      <div class="ranking-flow">
+        <div><strong>1</strong><span>Nhóm vào phòng chờ</span></div>
+        <div><strong>2</strong><span>Admin bấm bắt đầu</span></div>
+        <div><strong>3</strong><span>Nhóm tải PDF kết quả</span></div>
+        <div><strong>4</strong><span>Admin upload PDF xếp hạng</span></div>
+      </div>
+    </section>
+
+    <section id="adminGate" class="admin-gate section-shell">
+      <div class="leaderboard-card admin-card">
+        <div class="section-title compact">
+          <p class="eyebrow">Khu vực admin</p>
+          <h2>Đăng nhập quản trị</h2>
+          <p>Trang này chỉ dành cho người điều khiển lớp. Mặc định mật khẩu là <strong>MLN131</strong>; có thể đổi trong file <code>ranking.js</code>.</p>
+        </div>
+        <div class="admin-login-row">
+          <input id="adminPassword" type="password" placeholder="Nhập mật khẩu admin" autocomplete="off" />
+          <button id="adminLoginBtn" class="btn primary" type="button">Mở trang admin</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="admin-panel section-shell hidden">
+      <div class="section-title compact">
+        <p class="eyebrow">Điều khiển trận đấu</p>
+        <h2>Bắt đầu đồng loạt cho các nhóm</h2>
+        <p>Cho các nhóm mở trang game, nhập tên nhóm và bấm “Tham gia phòng chờ”. Khi đủ nhóm, admin bấm bắt đầu để tất cả máy đang chờ khởi động cùng lúc.</p>
+      </div>
+      <div class="admin-grid">
+        <article class="leaderboard-card admin-card">
+          <h3>Trạng thái trận</h3>
+          <p id="adminServerStatus" class="admin-status warn">Đang kết nối máy chủ realtime...</p>
+          <div class="admin-actions">
+            <button id="adminStartAllBtn" class="btn primary big" type="button">Bắt đầu toàn bộ nhóm</button>
+            <button id="adminResetMatchBtn" class="btn danger big" type="button">Reset phòng chờ</button>
+          </div>
+          <p class="admin-note">Muốn nút bắt đầu tác động đến nhiều máy, hãy chạy bằng <code>npm start</code> hoặc deploy bản Node server. Mở trực tiếp file HTML sẽ chỉ xem được giao diện, không đồng bộ thiết bị.</p>
+        </article>
+        <article class="leaderboard-card admin-card">
+          <h3>Nhóm đã tham gia</h3>
+          <div id="participantCount" class="participant-count">0 nhóm đang chờ</div>
+          <div id="participantList" class="participant-list"><p>Chưa có nhóm nào tham gia.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="leaderboard section-shell admin-only hidden">
+      <div class="section-title compact">
+        <p class="eyebrow">Bảng xếp hạng từ PDF</p>
+        <h2>Admin điều khiển & xếp hạng</h2>
+        <p>Mỗi nhóm tải phiếu kết quả PDF sau khi chơi xong. Người tổng hợp kéo thả hoặc chọn nhiều PDF vào đây, website sẽ đọc điểm số rồi tự xếp hạng.</p>
+      </div>
+      <div class="leaderboard-card">
+        <div id="pdfDropZone" class="pdf-drop-zone">
+          <strong>📄 Upload phiếu kết quả PDF</strong>
+          <p>Kéo thả nhiều file PDF vào đây hoặc bấm để chọn file. Chỉ nhận PDF được tải từ chính website này.</p>
+          <input id="pdfUploadInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+          <span id="pdfImportStatus">Chưa import file nào.</span>
+        </div>
+        <div class="leader-actions">
+          <button id="exportCsvBtn" class="btn ghost" type="button">Xuất CSV</button>
+          <button id="clearLeaderboardBtn" class="btn danger" type="button">Xóa BXH đã import</button>
+        </div>
+        <div class="leader-table-wrap">
+          <table class="leader-table">
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Nhóm</th>
+                <th>Điểm</th>
+                <th>Thời gian</th>
+                <th>Đúng</th>
+                <th>Sai</th>
+                <th>Combo</th>
+                <th>Gợi ý</th>
+                <th>Hết giờ</th>
+                <th>Rời tab</th>
+                <th>Rank</th>
+              </tr>
+            </thead>
+            <tbody id="leaderBody">
+              <tr><td colspan="11">Chưa có nhóm nào hoàn thành.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+  <footer class="site-footer">MLN131 · Chương 6 · Vấn đề dân tộc và tôn giáo trong thời kỳ quá độ lên chủ nghĩa xã hội</footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="ranking.js"></script>
+</body>
+</html>

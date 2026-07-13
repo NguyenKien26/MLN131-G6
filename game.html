@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hộ chiếu Đại Đoàn Kết | MLN131</title>
+  <meta name="description" content="Mini challenge tương tác MLN131: Sống tốt đời, đẹp đạo - Tôn giáo đồng hành cùng dân tộc." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="page-game">
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="noise"></div>
+  <div id="sceneTransition" class="scene-transition" aria-hidden="true"></div>
+  <div class="hud" aria-label="Bảng trạng thái thi đấu">
+    <div class="hud-block live">
+      <span class="live-dot"></span>
+      <div>
+        <strong id="timerText">00:00</strong>
+        <small id="runStatus">Chưa bắt đầu</small>
+      </div>
+    </div>
+    <div class="hud-metrics">
+      <span>Điểm <strong id="scoreText">15000</strong></span>
+      <span>Sai <strong id="mistakeText">0</strong></span>
+      <span>Combo <strong id="comboText">0</strong></span>
+      <span>Tiến độ <strong id="challengeText">0/25</strong></span>
+    </div>
+    <div class="hud-actions">
+      <button id="quickStartBtn" class="mini-btn">Bắt đầu</button>
+      <button id="soundBtn" class="mini-btn subtle" aria-pressed="false">Âm thanh: tắt</button>
+      <button id="endGameBtn" class="mini-btn danger-mini" type="button">Kết thúc</button>
+    </div>
+  </div>
+  <header class="site-header page-header">
+    <a class="brand" href="index.html" aria-label="Về trang giới thiệu">
+      <span class="brand-mark"><span>★</span></span>
+      <span><strong>Hộ chiếu Đại Đoàn Kết</strong><small>MLN131 · Chương 6 · Phòng chờ</small></span>
+    </a>
+    <nav class="top-nav" aria-label="Điều hướng chính">
+      <a href="index.html">Giới thiệu</a>
+      <a href="game.html#play-area">Game</a>
+      <a href="game.html#certificate">Kết quả</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero" id="play-area">
+      <div class="hero-copy">
+        <p class="eyebrow">Sản phẩm sáng tạo môn MLN131</p>
+        <h1>Sống tốt đời, đẹp đạo<br><span>Tôn giáo đồng hành cùng dân tộc</span></h1>
+        <p class="lead">Phiên bản Hardcore Group Challenge: các nhóm đăng ký tên trước, chờ admin mở trận rồi mới được bắt đầu đồng loạt. 60 giây mỗi câu, đúng nhanh nhiều điểm, combo mạnh, sai mất combo.</p>
+        <div class="player-card" aria-label="Phòng chờ thi đấu theo nhóm">
+          <div class="room-grid pdf-mode waiting-mode">
+            <div class="field-block">
+              <label for="playerName">Tên nhóm</label>
+              <input id="playerName" maxlength="32" placeholder="Ví dụ: Nhóm 3 - MLN131" autocomplete="off" spellcheck="false" />
+            </div>
+            <button id="joinWaitingBtn" class="btn ghost launch" type="button">Tham gia phòng chờ</button>
+            <button id="startBtn" class="btn primary launch" disabled>Chờ admin bắt đầu</button>
+            <button id="resetStartBtn" class="btn ghost launch" type="button">Reset lượt</button>
+          </div>
+          <div class="room-note">
+            <span id="waitingStatus" class="conn-status pending">Chưa tham gia phòng chờ</span>
+            <p>Nhập tên nhóm rồi bấm tham gia phòng chờ. Khi admin bấm “Bắt đầu toàn bộ nhóm”, lượt chơi sẽ tự khởi động trên các máy đang chờ.</p>
+          </div>
+        </div>
+        <div class="hero-badges">
+          <span>⏱️ 60s / câu</span>
+          <span>🔥 Combo mạnh</span>
+          <span>📉 Phạt chậm & sai</span>
+          <span>🔐 Admin mở trận</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Bản đồ Việt Nam minh họa">
+        <div class="radar-ring r1"></div>
+        <div class="radar-ring r2"></div>
+        <img class="hero-map story" src="assets/vietnam_story_map.png" alt="Bản đồ Việt Nam minh họa sống động" />
+        <div class="floating-card fc1"><strong>S+</strong><span>Hoàn thành nhanh</span></div>
+        <div class="floating-card fc2"><strong>+20s</strong><span>Phạt sai</span></div>
+        <div class="floating-card fc3"><strong>25</strong><span>Thử thách</span></div>
+      </div>
+    </section>
+
+    <section class="rules section-shell" id="rules">
+      <div class="section-title compact">
+        <p class="eyebrow">Luật thi đấu</p>
+        <h2>Khó hơn, công bằng hơn, đáng chụp kết quả hơn</h2>
+      </div>
+      <div class="rules-grid">
+        <article class="rule-card"><strong>⏱️ 60 giây mỗi câu</strong><p>Mỗi câu có đồng hồ riêng. Trả lời càng nhanh càng nhiều điểm, hết giờ bị phạt và mất combo.</p></article>
+        <article class="rule-card"><strong>🧩 Câu khó + chọn nhiều</strong><p>Câu chọn nhiều đáp án đúng phạt nặng hơn nếu sai, nên bấm bừa rất dễ tụt hạng.</p></article>
+        <article class="rule-card"><strong>🔥 Combo quyết định top</strong><p>Đúng liên tục sẽ tăng combo và mở thưởng mốc 3, 5, 8, 12, 20. Sai một câu mất toàn bộ combo.</p></article>
+        <article class="rule-card"><strong>🛡️ Giảm lợi thế hỏi AI</strong><p>Dùng điện thoại tra cứu sẽ tốn thời gian, mất thưởng tốc độ; rời tab còn bị trừ điểm tăng dần.</p></article>
+      </div>
+    </section>
+
+    <section class="arena section-shell" id="arena">
+      <div class="section-title">
+        <p class="eyebrow">Đấu trường kiến thức</p>
+        <h2>5 trạm · 25 thử thách · 5 dấu hộ chiếu</h2>
+        <p>Hoàn thành đủ 5 câu của mỗi trạm mới mở được trạm tiếp theo. Mỗi câu có 60 giây, đúng nhanh được thưởng tốc độ, sai mất combo; bảng xếp hạng ưu tiên điểm cao, rồi thời gian, rồi số lỗi.</p>
+      </div>
+
+      <div class="app-grid">
+        <aside class="map-panel">
+          <div class="map-card poster-mode">
+            <div class="map-glow"></div>
+            <img class="story-map" src="assets/vietnam_story_map.png" alt="Bản đồ Việt Nam hoạt hình với 5 trạm chủ đề" />
+          </div>
+          <div class="station-strip" aria-label="Chọn trạm trên bản đồ">
+            <button class="hotspot station-chip active" data-station="0"><span class="chip-no">1</span><strong>Tự do</strong></button>
+            <button class="hotspot station-chip locked" data-station="1"><span class="chip-no">2</span><strong>Đoàn kết</strong></button>
+            <button class="hotspot station-chip locked" data-station="2"><span class="chip-no">3</span><strong>Hướng thiện</strong></button>
+            <button class="hotspot station-chip locked" data-station="3"><span class="chip-no">4</span><strong>Pháp luật</strong></button>
+            <button class="hotspot station-chip locked" data-station="4"><span class="chip-no">5</span><strong>Đồng hành</strong></button>
+          </div>
+          <div class="progress-box">
+            <div class="progress-label"><span>Tiến độ hộ chiếu</span><strong id="progressText">0/5 dấu</strong></div>
+            <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+          </div>
+          <div class="anti-card">
+            <strong>🔒 Chế độ thi đấu</strong>
+            <p id="securityText">Copy/paste đã bị khóa. Rời tab khi đang thi: +10 giây/lần.</p>
+          </div>
+        </aside>
+
+        <article class="content-panel" aria-live="polite">
+          <div class="station-head">
+            <div id="stationIcon" class="station-icon">🕊️</div>
+            <div>
+              <p id="stationKicker" class="station-kicker">Trạm 1</p>
+              <h3 id="stationTitle">Tự do tín ngưỡng và không tín ngưỡng</h3>
+            </div>
+          </div>
+
+          <p id="stationIntro" class="station-intro"></p>
+
+          <div class="station-lens">
+            <div><span>Khái niệm chương 6</span><strong id="stationConcept">Tự do tín ngưỡng</strong></div>
+            <div><span>Dấu hộ chiếu</span><strong id="stationStamp">Chưa mở</strong></div>
+            <div><span>Độ khó</span><strong id="stationDifficulty">Khó</strong></div>
+          </div>
+
+          <div class="challenge-steps" id="stepTabs"></div>
+
+          <div class="quiz-card" id="quizCard">
+            <div class="quiz-topline">
+              <p id="challengeType" class="quiz-label">Thử thách</p>
+              <div class="quiz-tools">
+                <button id="hintBtn" class="hint-btn" type="button">Gợi ý: -200đ +10s</button>
+                <span id="penaltyHint">Sai: mất combo</span>
+              </div>
+            </div>
+            <div id="questionMode" class="mode-pill">Chọn một đáp án</div>
+            <div class="speed-panel" aria-label="Đồng hồ từng câu">
+              <div class="speed-row">
+                <span id="questionTimerText">Còn 60s</span>
+                <strong id="questionScoreHint">Đúng nhanh để giữ combo</strong>
+              </div>
+              <div class="speed-track"><div id="questionTimeBar" class="speed-fill"></div></div>
+            </div>
+            <h4 id="questionText"></h4>
+            <div id="answers" class="answers"></div>
+            <button id="submitMultiBtn" class="btn primary full hidden" type="button">Khóa đáp án đã chọn</button>
+            <div id="hintBox" class="hint-box hidden"></div>
+            <p id="feedback" class="feedback" role="status"></p>
+          </div>
+
+          <div id="stationSummary" class="station-summary hidden"></div>
+
+          <div class="panel-actions">
+            <button id="prevBtn" class="btn small ghost">← Trạm trước</button>
+            <button id="endPanelBtn" class="btn small danger">Kết thúc lượt</button>
+            <button id="nextBtn" class="btn small primary">Trạm tiếp theo →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="passport" class="passport-section section-shell">
+      <div class="section-title compact">
+        <p class="eyebrow">Hộ chiếu số</p>
+        <h2>Bộ dấu Đại Đoàn Kết</h2>
+      </div>
+      <div id="passportBook" class="passport-book"></div>
+    </section>
+
+    <section id="theory" class="theory section-shell">
+      <div class="section-title">
+        <p class="eyebrow">Sổ tay chương 6</p>
+        <h2>Các điểm lý thuyết dùng để vượt câu khó</h2>
+      </div>
+      <div class="theory-grid">
+        <article class="theory-card red"><span>01</span><h3>Tôn giáo còn tồn tại trong thời kỳ quá độ</h3><p>Không thể nhìn tôn giáo bằng thái độ phủ nhận đơn giản. Cần phân tích các nguyên nhân nhận thức, tâm lý, kinh tế, xã hội và văn hóa.</p></article>
+        <article class="theory-card blue"><span>02</span><h3>Tự do tín ngưỡng và không tín ngưỡng</h3><p>Quyền tự do bao gồm quyền theo, không theo, bày tỏ niềm tin phù hợp pháp luật; các tôn giáo bình đẳng trước pháp luật.</p></article>
+        <article class="theory-card green"><span>03</span><h3>Đại đoàn kết dân tộc</h3><p>Giải quyết vấn đề tôn giáo phải gắn với đoàn kết người có đạo và không có đạo, tránh kỳ thị, chia rẽ, cực đoan.</p></article>
+        <article class="theory-card orange"><span>04</span><h3>Phát huy và đấu tranh</h3><p>Phát huy giá trị nhân ái, hướng thiện, trách nhiệm xã hội; đồng thời đấu tranh với hành vi lợi dụng tôn giáo để trục lợi, chia rẽ hoặc vi phạm pháp luật.</p></article>
+      </div>
+    </section>
+
+    <section id="certificate" class="certificate section-shell">
+      <div class="certificate-card" id="resultCard">
+        <div class="cert-mark">★</div>
+        <p class="eyebrow">Bảng kết quả thi nhóm</p>
+        <h2>Kết quả Hardcore Group Challenge</h2>
+        <p id="certStatus">Hoàn thành đủ 25 thử thách để tải phiếu kết quả PDF và nộp cho admin để xếp hạng.</p>
+        <div class="player-result"><span>Người chơi</span><strong id="finalPlayer">Chưa nhập</strong></div>
+        <div class="result-grid">
+          <div><span>Thời gian</span><strong id="finalTime">--:--</strong></div>
+          <div><span>Điểm</span><strong id="finalScore">--</strong></div>
+          <div><span>Đúng</span><strong id="finalCorrect">--</strong></div>
+          <div><span>Sai</span><strong id="finalMistakes">--</strong></div>
+          <div><span>Combo tốt nhất</span><strong id="finalBestStreak">--</strong></div>
+          <div><span>Gợi ý</span><strong id="finalHints">--</strong></div>
+          <div><span>Hết giờ</span><strong id="finalTimeouts">--</strong></div>
+          <div><span>Rời tab</span><strong id="finalAway">--</strong></div>
+          <div><span>Cấp bậc</span><strong id="finalRank">Chưa có</strong></div>
+        </div>
+        <div class="result-code"><span>Mã xác thực</span><strong id="resultCode">VDH-CHUA-MO</strong></div>
+        <blockquote>“Tốt đời là trách nhiệm với đất nước. Đẹp đạo là hướng con người đến điều thiện.”</blockquote>
+        <div class="cert-actions">
+          <button id="downloadPdfBtn" class="btn ghost" disabled>Tải phiếu kết quả PDF</button>
+          <button id="resetBtn" class="btn danger">Reset / Lượt nhóm mới</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources section-shell">
+      <div class="section-title compact"><p class="eyebrow">Gợi ý nguồn ghi cuối bài</p><h2>Nguồn tham khảo nên để trong báo cáo</h2></div>
+      <div class="source-list">
+        <a href="https://xaydungchinhsach.chinhphu.vn/toan-van-hien-phap-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam-119231225213002261.htm" target="_blank" rel="noreferrer">Hiến pháp nước Cộng hòa xã hội chủ nghĩa Việt Nam 2013, Điều 24</a>
+        <a href="https://vanban.chinhphu.vn/?docid=187900&pageid=27160" target="_blank" rel="noreferrer">Luật Tín ngưỡng, tôn giáo 2016</a>
+        <a href="https://mattran.org.vn/dan-toc-ton-giao/nhiem-ky-2018-2023-dong-bao-cong-giao-gop-phan-xung-dang-vao-qua-trinh-phat-trien-dat-nuoc-52617.html" target="_blank" rel="noreferrer">Ví dụ phong trào thi đua yêu nước, hoạt động từ thiện và an sinh xã hội</a>
+        <a href="https://mattran.org.vn/chuong-trinh-phoi-hop/nhan-rong-nhung-mo-hinh-bao-ve-moi-truong-trong-cac-ton-giao-thanh-phong-trao-thi-dua-rong-khap-51016.html" target="_blank" rel="noreferrer">Ví dụ mô hình tôn giáo tham gia bảo vệ môi trường</a>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer">MLN131 · Chương 6 · Vấn đề dân tộc và tôn giáo trong thời kỳ quá độ lên chủ nghĩa xã hội</footer>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
