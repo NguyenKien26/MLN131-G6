@@ -19,8 +19,8 @@ const els = {
   participantList: document.getElementById("participantList")
 };
 
-const adminPassword = "MLN131";
-let adminUnlocked = sessionStorage.getItem("vdh-admin-unlocked") === "true";
+let adminUnlocked = false;
+let pendingAdminPassword = "";
 let adminSocket = null;
 let participants = [];
 let competitionStarted = false;
@@ -37,12 +37,11 @@ function updateAdminVisibility() {
 }
 function unlockAdmin() {
   const typed = (els.adminPassword?.value || "").trim();
-  if (typed !== adminPassword) return showToast("Sai mật khẩu admin.");
-  adminUnlocked = true;
-  sessionStorage.setItem("vdh-admin-unlocked", "true");
-  updateAdminVisibility();
-  showToast("Đã mở trang admin.");
-  bootAdminRealtime();
+  if (!typed) return showToast("Hãy nhập mật khẩu admin.");
+  pendingAdminPassword = typed;
+  els.adminLoginBtn.disabled = true;
+  els.adminLoginBtn.textContent = "Đang xác thực...";
+  bootAdminRealtime(true);
 }
 function renderParticipants() {
   if (!els.participantList || !els.participantCount) return;
@@ -55,31 +54,51 @@ function renderParticipants() {
   els.participantList.innerHTML = rows.map((p, i) => `
     <div class="participant-item">
       <strong>${i + 1}. ${escapeHtml(p.teamName || "Ẩn danh")}</strong>
-      <span>${p.joinedAt ? new Date(p.joinedAt).toLocaleTimeString("vi-VN") : "đã vào"}</span>
+      <span>${p.online === false ? "Mất kết nối" : "Đang trực tuyến"} · ${p.joinedAt ? new Date(p.joinedAt).toLocaleTimeString("vi-VN") : "đã vào"}</span>
     </div>
   `).join("");
 }
-function bootAdminRealtime() {
-  if (!adminUnlocked) return;
+function bootAdminRealtime(authenticate = false) {
   if (!window.io) {
     setAdminServerStatus("Không thấy realtime server. Hãy chạy npm start rồi mở trang bằng http://localhost:3000", "bad");
-    renderParticipants();
+    els.adminLoginBtn.disabled = false;
+    els.adminLoginBtn.textContent = "Mở trang admin";
     return;
   }
-  if (adminSocket) return;
-  adminSocket = window.io({ transports: ["websocket", "polling"] });
-  adminSocket.on("connect", () => {
-    setAdminServerStatus("Đã kết nối realtime server · admin sẵn sàng điều khiển", "ok");
+  if (!adminSocket) {
+    adminSocket = window.io({ transports: ["websocket", "polling"] });
+    adminSocket.on("connect", () => {
+      setAdminServerStatus("Đã kết nối máy chủ · chờ xác thực admin", "warn");
+      if (pendingAdminPassword) authenticateAdmin();
+    });
+    adminSocket.on("disconnect", () => setAdminServerStatus("Mất kết nối realtime server", "bad"));
+    adminSocket.on("admin-error", payload => showToast(payload?.message || "Thao tác admin bị từ chối."));
+    adminSocket.on("admin-state", payload => {
+      participants = Array.isArray(payload?.participants) ? payload.participants : [];
+      competitionStarted = Boolean(payload?.started);
+      setAdminServerStatus(competitionStarted ? "Trận đã bắt đầu" : "Phòng chờ đang mở", "ok");
+      renderParticipants();
+      if (els.adminStartAllBtn) els.adminStartAllBtn.disabled = competitionStarted;
+      if (els.adminResetMatchBtn) els.adminResetMatchBtn.disabled = !competitionStarted && !participants.length;
+    });
+  }
+  if (authenticate && adminSocket.connected) authenticateAdmin();
+}
+
+function authenticateAdmin() {
+  if (!adminSocket?.connected || !pendingAdminPassword) return;
+  adminSocket.emit("admin-auth", { password: pendingAdminPassword }, response => {
+    els.adminLoginBtn.disabled = false;
+    els.adminLoginBtn.textContent = "Mở trang admin";
+    if (!response?.ok) {
+      pendingAdminPassword = "";
+      els.adminPassword?.select();
+      return showToast("Sai mật khẩu admin.");
+    }
+    adminUnlocked = true;
+    updateAdminVisibility();
+    showToast("Đã xác thực và mở trang admin.");
     adminSocket.emit("admin-watch");
-  });
-  adminSocket.on("disconnect", () => {
-    setAdminServerStatus("Mất kết nối realtime server", "bad");
-  });
-  adminSocket.on("admin-state", payload => {
-    participants = Array.isArray(payload?.participants) ? payload.participants : [];
-    competitionStarted = Boolean(payload?.started);
-    setAdminServerStatus(competitionStarted ? "Trận đã bắt đầu" : "Phòng chờ đang mở", "ok");
-    renderParticipants();
   });
 }
 
@@ -249,7 +268,6 @@ renderLeaderboard();
 
 // Admin control events
 updateAdminVisibility();
-if (adminUnlocked) bootAdminRealtime();
 els.adminLoginBtn?.addEventListener("click", unlockAdmin);
 els.adminPassword?.addEventListener("keydown", (event) => {
   if (event.key === "Enter") unlockAdmin();

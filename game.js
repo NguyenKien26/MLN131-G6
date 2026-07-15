@@ -645,10 +645,8 @@ function registerWaitingTeam() {
     showToast("Chưa kết nối admin server nên không thể vào phòng chờ.");
     return false;
   }
-  teamJoinedWaiting = true;
   competitionSocket.emit("team-join", { teamName: name });
-  setWaitingStatus("Đã vào phòng chờ · chờ admin bắt đầu", "pending");
-  showToast("Đã tham gia phòng chờ. Đợi admin bấm bắt đầu.");
+  setWaitingStatus("Đang đăng ký tên nhóm...", "pending");
   updateStartGate();
   return true;
 }
@@ -680,6 +678,18 @@ function bootCompetitionClient() {
   competitionSocket.on("disconnect", () => {
     competitionConnected = false;
     setWaitingStatus("Mất kết nối phòng chờ · chờ kết nối lại", "offline");
+    updateStartGate();
+  });
+  competitionSocket.on("team-join-ok", payload => {
+    teamJoinedWaiting = true;
+    if (payload?.teamName) state.playerName = payload.teamName;
+    setWaitingStatus("Đã vào phòng chờ · chờ admin bắt đầu", "pending");
+    updateStartGate();
+  });
+  competitionSocket.on("team-join-error", payload => {
+    teamJoinedWaiting = false;
+    setWaitingStatus(payload?.message || "Không thể tham gia phòng chờ", "offline");
+    showToast(payload?.message || "Không thể tham gia phòng chờ.");
     updateStartGate();
   });
   competitionSocket.on("competition-state", payload => {
