@@ -3,172 +3,110 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hộ chiếu Đại Đoàn Kết | MLN131</title>
-  <meta name="description" content="Tôn giáo đồng hành cùng dân tộc — trang giới thiệu tương tác cho học phần MLN131." />
+  <title>Sống tốt đời, đẹp đạo | MLN131</title>
+  <meta name="description" content="Digital Exhibition MLN131: Sống tốt đời, đẹp đạo – Tôn giáo đồng hành cùng dân tộc." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="page-intro intro-v2">
   <div id="sceneTransition" class="scene-transition" aria-hidden="true"></div>
-
   <header class="site-header page-header intro-nav">
-    <a class="brand" href="#top" aria-label="Về đầu trang">
-      <span class="brand-mark"><span>★</span></span>
-      <span><strong>Hộ chiếu Đại Đoàn Kết</strong><small>MLN131 · Chương 6</small></span>
-    </a>
+    <a class="brand" href="#top" aria-label="Về đầu trang"><span class="brand-mark"><span>★</span></span><span><strong>Hộ chiếu Đại Đoàn Kết</strong><small>MLN131 · Chương 6</small></span></a>
     <nav class="top-nav" aria-label="Điều hướng chính">
-      <a href="#tong-quan">Tổng quan</a>
-      <a href="#phap-luat">Quyền & trách nhiệm</a>
-      <a class="nav-play" href="game.html">Vào game</a>
+      <a href="#tong-quan">Tổng quan</a><a href="#phap-luat">Chính sách</a><a href="#muc-tieu">Mục tiêu</a><a href="#nhom-thuc-hien">Nhóm thực hiện</a><a class="nav-play" href="game.html">Vào game</a>
     </nav>
   </header>
 
   <main id="top">
     <section class="opening-hero" aria-label="Mở đầu">
-      <video class="opening-video" autoplay muted loop playsinline poster="assets/cau-hoi-ton-giao.jpg">
-        <source src="assets/cauhoi.mp4" type="video/mp4" />
-      </video>
+      <video class="opening-video" autoplay muted loop playsinline poster="assets/cau-hoi-ton-giao.jpg" aria-label="Video mở đầu — nhấn để bật chế độ xem tập trung"><source src="assets/ton-giao-dong-hanh.mp4" type="video/mp4" /></video>
       <div class="opening-overlay"></div>
-      <button id="soundPrompt" class="sound-prompt" type="button" aria-label="Bật âm thanh video" aria-pressed="false">
-        <span class="sound-prompt-icon">🔊</span>
-        <span><strong>Nhấn để trải nghiệm đầy đủ</strong><small>Bật âm thanh video mở đầu</small></span>
-      </button>
+      <button id="soundPrompt" class="sound-prompt" type="button" aria-label="Bật âm thanh video" aria-pressed="false"><span class="sound-prompt-icon">🔊</span><span><strong>Nhấn để trải nghiệm đầy đủ</strong><small>Bật âm thanh video mở đầu</small></span></button>
       <div class="opening-content reveal show">
-        <p class="opening-kicker">MLN131 · Vấn đề dân tộc và tôn giáo</p>
-        <h1>Tôn giáo đồng hành<br><span>cùng dân tộc</span></h1>
-        <p class="opening-lead">Từ niềm tin tinh thần đến những hành động nhân ái, trách nhiệm và đoàn kết vì một Việt Nam phát triển bền vững.</p>
-        <div class="opening-actions">
-          <a class="btn primary big" href="#tong-quan">Khám phá nội dung</a>
-          <button id="introPlayBtn" class="btn ghost big" type="button">Khởi động thử thách <span>✦</span></button>
-        </div>
-        <div class="opening-facts" aria-label="Thông tin nổi bật">
-          <span><strong>13</strong> tôn giáo</span>
-          <span><strong>24 triệu</strong> tín đồ</span>
-          <span><strong>23.250+</strong> cơ sở thờ tự</span>
-        </div>
+        <p class="opening-kicker">Digital Exhibition · MLN131 · Chương 6</p>
+        <h1>Sống tốt đời,<br><span>đẹp đạo</span></h1>
+        <p class="opening-lead">Tôn giáo đồng hành cùng dân tộc — hành trình khám phá chính sách tôn giáo, những giá trị nhân văn và sức mạnh đại đoàn kết toàn dân tộc.</p>
+        <div class="opening-actions"><a class="btn primary big" href="#tong-quan">Khám phá nội dung</a><button id="introPlayBtn" class="btn ghost big" type="button">Khởi động thử thách <span>✦</span></button></div>
+        <div class="opening-facts academic-facts"><span><strong>Đa dân tộc</strong>cùng chung cộng đồng quốc gia</span><span><strong>Đa tín ngưỡng</strong>phong phú trong đời sống tinh thần</span><span><strong>Đại đoàn kết</strong>nền tảng của sức mạnh dân tộc</span></div>
       </div>
-      <a class="scroll-cue" href="#tong-quan" aria-label="Cuộn xuống phần tổng quan"><span></span>Cuộn để khám phá</a>
+      <a class="scroll-cue" href="#tong-quan" aria-label="Cuộn xuống"><span></span>Cuộn để khám phá</a>
     </section>
 
     <section class="question-section section-shell reveal" id="tong-quan">
-      <div class="question-media">
-        <img src="assets/cau-hoi-ton-giao.jpg" alt="Minh họa môi trường ô nhiễm và cộng đồng tôn giáo cùng người dân trồng cây, dọn rác" />
-      </div>
+      <div class="question-media"><img src="assets/ton-giao-song-tot-doi-dep-dao.png" alt="Các tôn giáo, tín ngưỡng đồng hành cùng dân tộc qua những hoạt động vì cộng đồng" /></div>
       <div class="question-copy">
-        <p class="section-label">Câu hỏi mở đầu</p>
-        <h2>Tại sao tôn giáo luôn đồng hành cùng dân tộc?</h2>
-        <p>Tôn giáo là một bộ phận trong đời sống tinh thần của nhân dân. Trong suốt quá trình dựng nước, giữ nước và phát triển đất nước, các cộng đồng tôn giáo đã góp phần nuôi dưỡng lòng nhân ái, tinh thần đoàn kết và trách nhiệm với xã hội.</p>
-        <blockquote>“Tín ngưỡng, tôn giáo là nhu cầu tinh thần của một bộ phận nhân dân, đang và sẽ tồn tại cùng dân tộc trong quá trình xây dựng chủ nghĩa xã hội.”</blockquote>
+        <p class="section-label">Đề tài nói về gì?</p>
+        <h2>Tôn giáo trong mối quan hệ gắn bó với dân tộc và đất nước</h2>
+        <p>Việt Nam là quốc gia đa dân tộc, đa tín ngưỡng và tôn giáo. Trong tiến trình dựng nước, giữ nước và phát triển đất nước, đồng bào các tôn giáo là một bộ phận của cộng đồng dân tộc Việt Nam, cùng tham gia lao động, bảo vệ Tổ quốc, hoạt động nhân đạo, từ thiện và xây dựng đời sống văn hóa.</p>
+        <p>Đề tài làm rõ sự đồng hành ấy trên cơ sở tôn trọng quyền tự do tín ngưỡng, tôn giáo, phát huy những giá trị đạo đức, văn hóa tốt đẹp và củng cố khối đại đoàn kết toàn dân tộc.</p>
+        <blockquote>“Sống tốt đời, đẹp đạo” thể hiện sự hài hòa giữa đời sống đức tin, trách nhiệm công dân và nghĩa vụ đối với cộng đồng.</blockquote>
       </div>
     </section>
 
-    <section class="harmony-section section-shell reveal" aria-labelledby="harmony-title">
-      <div class="section-heading centered">
-        <p class="section-label">Đa dạng & hòa hợp</p>
-        <h2 id="harmony-title">Một bức tranh tôn giáo phong phú,<br>gắn kết trong cộng đồng dân tộc Việt Nam</h2>
-        <p>Các tôn giáo cùng tồn tại, giao thoa và hướng đến những giá trị chung: yêu nước, nhân ái, sống tốt đời — đẹp đạo.</p>
-      </div>
-      <div class="stat-grid">
-        <article class="stat-card feature"><span class="stat-icon">✦</span><strong>13</strong><h3>Tôn giáo được công nhận</h3><p>Thể hiện sự đa dạng trong đời sống tín ngưỡng, tôn giáo của nhân dân Việt Nam.</p></article>
-        <article class="stat-card"><span class="stat-icon">◎</span><strong>24 triệu</strong><h3>Tín đồ</h3><p>Một lực lượng xã hội rộng lớn cùng tham gia xây dựng quê hương và cộng đồng.</p></article>
-        <article class="stat-card"><span class="stat-icon">⌂</span><strong>23.250+</strong><h3>Cơ sở thờ tự</h3><p>Không gian sinh hoạt tôn giáo, văn hóa và kết nối cộng đồng trên toàn quốc.</p></article>
+    <section class="harmony-section section-shell reveal">
+      <div class="section-heading centered"><p class="section-label">Tôn giáo đồng hành cùng dân tộc</p><h2>Đa dạng trong niềm tin,<br>thống nhất trong lợi ích chung</h2><p>Các tôn giáo ở Việt Nam có lịch sử, giáo lý và hình thức sinh hoạt khác nhau, nhưng đều có thể đóng góp vào những giá trị chung: hướng thiện, nhân ái, yêu nước, trách nhiệm xã hội và đoàn kết cộng đồng.</p></div>
+      <div class="stat-grid academic-grid">
+        <article class="stat-card feature"><span class="stat-icon">✦</span><strong>01</strong><h3>Gắn bó với cộng đồng dân tộc</h3><p>Đồng bào có đạo là bộ phận của khối đại đoàn kết toàn dân tộc, cùng chung trách nhiệm xây dựng và bảo vệ Tổ quốc.</p></article>
+        <article class="stat-card"><span class="stat-icon">◎</span><strong>02</strong><h3>Lan tỏa giá trị tốt đẹp</h3><p>Những giá trị hướng thiện, nhân ái và sẻ chia góp phần xây dựng đời sống văn hóa, đạo đức và an sinh xã hội.</p></article>
+        <article class="stat-card"><span class="stat-icon">⌂</span><strong>03</strong><h3>Thượng tôn pháp luật</h3><p>Quyền tự do tín ngưỡng, tôn giáo được thực hiện trong khuôn khổ Hiến pháp và pháp luật, gắn với trách nhiệm công dân.</p></article>
       </div>
     </section>
 
     <section class="companion-section reveal">
       <div class="section-shell companion-grid">
-        <div class="companion-copy">
-          <p class="section-label">Đồng hành bằng hành động</p>
-          <h2>Giá trị tốt đẹp của tôn giáo được lan tỏa trong đời sống</h2>
-          <p>Những hoạt động thiết thực biến tinh thần hướng thiện thành sức mạnh cộng đồng, từ bảo vệ môi trường đến chăm sóc sức khỏe và hỗ trợ người yếu thế.</p>
-          <div class="activity-list">
-            <div><span>01</span><p><strong>Chùa xanh · Giáo xứ xanh</strong>Chung tay trồng cây, giảm rác thải, xây dựng không gian sống bền vững.</p></div>
-            <div><span>02</span><p><strong>Thiện nguyện và an sinh</strong>Bếp ăn, cứu trợ thiên tai, hiến máu và hỗ trợ những hoàn cảnh khó khăn.</p></div>
-            <div><span>03</span><p><strong>Chăm sóc sức khỏe cộng đồng</strong>Tình nguyện viên và chức sắc tôn giáo góp sức trong các giai đoạn thử thách.</p></div>
-          </div>
-        </div>
-        <div class="companion-visual">
-          <img src="assets/religion_vn_intro.png" alt="Minh họa các tôn giáo tại Việt Nam đoàn kết cùng dân tộc" />
-          <div class="visual-note"><strong>100%</strong><span>cùng hướng đến<br>giá trị nhân văn</span></div>
-        </div>
+        <div class="companion-copy"><p class="section-label">Giá trị trong đời sống</p><h2>Đồng hành không chỉ bằng niềm tin, mà bằng hành động vì con người</h2><p>Những giá trị tích cực của tôn giáo được thể hiện qua các hoạt động phù hợp với pháp luật và lợi ích cộng đồng.</p><div class="activity-list"><div><span>01</span><p><strong>Nhân đạo và an sinh xã hội</strong>Chăm lo người yếu thế, hỗ trợ đồng bào gặp khó khăn, tham gia cứu trợ và hoạt động thiện nguyện.</p></div><div><span>02</span><p><strong>Giáo dục đạo đức, lối sống</strong>Khuyến khích hướng thiện, sống nhân ái, trách nhiệm và tôn trọng con người.</p></div><div><span>03</span><p><strong>Bảo vệ môi trường, xây dựng cộng đồng</strong>Góp phần hình thành nếp sống văn minh, đoàn kết và phát triển bền vững.</p></div></div></div>
+        <div class="companion-visual"><img src="assets/bep-an-nghia-tinh-thu-duc.png" alt="Bếp ăn nghĩa tình hỗ trợ người dân có hoàn cảnh khó khăn trong thời kỳ dịch bệnh" /><div class="visual-note"><strong>Chung</strong><span>một cộng đồng<br>dân tộc Việt Nam</span></div></div>
       </div>
     </section>
 
     <section class="law-section section-shell reveal" id="phap-luat">
-      <div class="section-heading">
-        <p class="section-label">Tự do tín ngưỡng & thượng tôn pháp luật</p>
-        <h2>Quyền tự do niềm tin luôn đi cùng trách nhiệm công dân</h2>
+      <div class="section-heading"><p class="section-label">Quan điểm của Nhà nước</p><h2>Tôn trọng quyền tự do tín ngưỡng, tôn giáo và bảo đảm mọi người bình đẳng trước pháp luật</h2><p>Nội dung được trình bày theo Điều 24 Hiến pháp năm 2013 và Luật Tín ngưỡng, tôn giáo năm 2016.</p></div>
+      <div class="law-grid legal-grid">
+        <article><span>01</span><h3>Quyền theo hoặc không theo tôn giáo</h3><p>Mọi người có quyền tự do tín ngưỡng, tôn giáo; có quyền theo hoặc không theo một tôn giáo.</p></article>
+        <article><span>02</span><h3>Các tôn giáo bình đẳng trước pháp luật</h3><p>Không phân biệt đối xử vì lý do tín ngưỡng, tôn giáo; mọi tổ chức, cá nhân đều phải tuân thủ pháp luật.</p></article>
+        <article><span>03</span><h3>Nhà nước tôn trọng và bảo hộ</h3><p>Nhà nước tôn trọng, bảo hộ quyền tự do tín ngưỡng, tôn giáo; hoạt động tín ngưỡng, tôn giáo hợp pháp được pháp luật bảo hộ.</p></article>
+        <article><span>04</span><h3>Không được lợi dụng tôn giáo</h3><p>Không ai được xâm phạm quyền tự do tín ngưỡng, tôn giáo hoặc lợi dụng tín ngưỡng, tôn giáo để vi phạm pháp luật.</p></article>
       </div>
-      <div class="law-grid">
-        <article><span>01</span><h3>Quyền tự do hành đạo</h3><p>Mọi công dân có quyền thực hành tín ngưỡng, tôn giáo tại gia đình và cơ sở hợp pháp, trong môi trường an toàn, văn minh.</p></article>
-        <article><span>02</span><h3>Được pháp luật bảo hộ</h3><p>Tổ chức tôn giáo hoạt động hợp pháp được bảo hộ về tư cách pháp lý, tài sản và cơ sở vật chất theo quy định.</p></article>
-        <article><span>03</span><h3>Tuân thủ Hiến pháp, pháp luật</h3><p>Hoạt động tôn giáo và truyền đạo phải tôn trọng trật tự công cộng, quyền và lợi ích hợp pháp của cộng đồng.</p></article>
-        <article><span>04</span><h3>Không lợi dụng tôn giáo</h3><p>Nghiêm cấm cưỡng ép theo hoặc bỏ đạo, kích động chia rẽ, mê tín dị đoan và các hành vi gây tổn hại xã hội.</p></article>
-      </div>
+      <div class="legal-note"><strong>Lưu ý diễn đạt</strong><p>Nhà nước bảo đảm quyền tự do tín ngưỡng, tôn giáo và bảo hộ các hoạt động hợp pháp; không đồng nghĩa với việc mọi hoạt động nhân danh tôn giáo đều được chấp nhận.</p></div>
     </section>
 
-    <section class="journey-cta reveal" aria-label="Bắt đầu hành trình">
-      <div class="journey-inner">
-        <p class="section-label">Từ lý luận đến trải nghiệm</p>
-        <h2>5 trạm · 25 thử thách<br><span>Một hành trình hiểu đúng — sống đẹp</span></h2>
-        <p>Khám phá quan điểm, chính sách tôn giáo và những giá trị tốt đẹp đang góp phần vun đắp khối đại đoàn kết toàn dân tộc.</p>
-        <button id="bottomPlayBtn" class="btn primary big cinematic" type="button"><span class="btn-text">Bắt đầu thử thách</span><span class="btn-icon">✦</span></button>
-        <div class="journey-steps"><span>Tự do tín ngưỡng</span><span>Bình đẳng · đoàn kết</span><span>Giá trị hướng thiện</span><span>Pháp luật · trách nhiệm</span><span>Đồng hành dân tộc</span></div>
+    <section class="purpose-section section-shell reveal" id="muc-tieu">
+      <div class="purpose-intro"><p class="section-label">Ý nghĩa của sản phẩm</p><h2>Từ bài thuyết trình truyền thống đến một hành trình khám phá chủ động</h2><p>Thay vì trình bày bằng PowerPoint truyền thống, nhóm xây dựng một <strong>Digital Exhibition</strong> kết hợp <strong>Game tương tác</strong>, giúp người học chủ động khám phá kiến thức Chương 6, trao đổi trong nhóm và vận dụng nội dung vào tình huống thực tế.</p></div>
+      <div class="objective-grid"><article><b>01</b><h3>Hiểu chính sách tôn giáo của Nhà nước</h3></article><article><b>02</b><h3>Hiểu giá trị tốt đẹp của tôn giáo</h3></article><article><b>03</b><h3>Vận dụng vào tình huống thực tế</h3></article><article><b>04</b><h3>Nâng cao tinh thần đại đoàn kết dân tộc</h3></article></div>
+    </section>
+
+    <section class="journey-cta reveal"><div class="journey-inner"><p class="section-label">Thông điệp của hành trình</p><h2>Khác biệt không tạo nên khoảng cách<br><span>mà cùng tạo nên sức mạnh chung</span></h2><p>Sự khác biệt về tín ngưỡng không tạo nên khoảng cách, mà cùng góp phần tạo nên sức mạnh đại đoàn kết toàn dân tộc. Đó cũng chính là thông điệp mà nhóm muốn truyền tải thông qua hành trình khám phá này.</p><button id="bottomPlayBtn" class="btn primary big cinematic" type="button"><span class="btn-text">Bắt đầu thử thách</span><span class="btn-icon">✦</span></button></div></section>
+
+    <section class="credits-section reveal" id="nhom-thuc-hien">
+      <div class="section-shell"><div class="credits-heading"><p class="section-label">Thông tin sản phẩm</p><h2>Nhóm thực hiện, công nghệ và nguồn tham khảo</h2></div>
+        <div class="credits-grid">
+          <article class="glass-credit team-credit"><div class="credit-icon">06</div><h3>Nhóm thực hiện</h3><ul><li><strong>Nguyễn Thế Thắng</strong><span>SE172839</span></li><li><strong>Nguyễn Trần Khánh Kiên</strong><span>SE183010</span></li><li><strong>Nguyễn Thúc Khánh Trình</strong><span>SE180271</span></li></ul></article>
+          <article class="glass-credit"><div class="credit-icon">&lt;/&gt;</div><h3>Công nghệ sử dụng</h3><div class="tech-cloud"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Node.js</span><span>Express.js</span><span>Socket.IO</span><span>jsPDF</span><span>PDF.js</span></div><p class="deploy-line"><strong>Deploy</strong><span>Render</span></p></article>
+          <article class="glass-credit ai-credit"><div class="credit-icon">AI</div><h3>AI hỗ trợ</h3><p><strong>ChatGPT (OpenAI)</strong></p><div class="use-list"><span>Phát triển ý tưởng</span><span>Hỗ trợ lập trình</span><span>Biên tập nội dung</span><span>Xây dựng câu hỏi</span></div><p><strong>OpenAI Image Generation</strong><br>Dùng tạo hình minh họa.</p><div class="ai-responsibility"><strong>AI chỉ đóng vai trò hỗ trợ.</strong><br>Nhóm chịu trách nhiệm kiểm tra, chỉnh sửa và hoàn thiện toàn bộ nội dung.</div></article>
+          <article class="glass-credit source-credit"><div class="credit-icon">§</div><h3>Nguồn tham khảo</h3><ul><li>Giáo trình Chủ nghĩa xã hội khoa học — Chương 6</li><li>Hiến pháp năm 2013 — Điều 24</li><li>Luật Tín ngưỡng, tôn giáo năm 2016</li><li><a href="https://btgcp.gov.vn/" target="_blank" rel="noopener">Ban Tôn giáo Chính phủ</a></li><li><a href="https://mattran.org.vn/dan-toc-ton-giao/" target="_blank" rel="noopener">Ủy ban Trung ương Mặt trận Tổ quốc Việt Nam</a></li></ul></article>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer intro-footer">MLN131 · Chương 6 · Sống tốt đời, đẹp đạo — Tôn giáo đồng hành cùng dân tộc</footer>
   <script>
-    const transition = document.getElementById('sceneTransition');
-    const openingVideo = document.querySelector('.opening-video');
-    const soundPrompt = document.getElementById('soundPrompt');
-    let soundPromptTimer = null;
-
-    const updateSoundButton = () => {
-      if (!openingVideo || !soundPrompt) return;
-      const soundOn = !openingVideo.muted && openingVideo.volume > 0;
-      soundPrompt.classList.toggle('sound-on', soundOn);
-      soundPrompt.setAttribute('aria-pressed', String(soundOn));
-      soundPrompt.querySelector('.sound-prompt-icon').textContent = soundOn ? '🔇' : '🔊';
-      soundPrompt.querySelector('strong').textContent = soundOn ? 'Tắt âm thanh' : 'Nhấn để trải nghiệm đầy đủ';
-      soundPrompt.querySelector('small').textContent = soundOn ? 'Video đang phát có tiếng' : 'Bật âm thanh video mở đầu';
-    };
-
-    if (openingVideo && soundPrompt) {
-      soundPromptTimer = setTimeout(() => soundPrompt.classList.add('visible'), 2200);
-      soundPrompt.addEventListener('click', async () => {
-        clearTimeout(soundPromptTimer);
-        try {
-          openingVideo.muted = !openingVideo.muted;
-          openingVideo.volume = 1;
-          await openingVideo.play();
-          soundPrompt.classList.add('visible');
-          updateSoundButton();
-        } catch (error) {
-          openingVideo.muted = true;
-          updateSoundButton();
-        }
-      });
-      openingVideo.addEventListener('volumechange', updateSoundButton);
+    const transition=document.getElementById('sceneTransition'),openingVideo=document.querySelector('.opening-video'),soundPrompt=document.getElementById('soundPrompt');let soundPromptTimer=null;
+    const updateSoundButton=()=>{if(!openingVideo||!soundPrompt)return;const soundOn=!openingVideo.muted&&openingVideo.volume>0;soundPrompt.classList.toggle('sound-on',soundOn);soundPrompt.setAttribute('aria-pressed',String(soundOn));soundPrompt.querySelector('.sound-prompt-icon').textContent=soundOn?'🔇':'🔊';soundPrompt.querySelector('strong').textContent=soundOn?'Tắt âm thanh':'Nhấn để trải nghiệm đầy đủ';soundPrompt.querySelector('small').textContent=soundOn?'Video đang phát có tiếng':'Bật âm thanh video mở đầu';};
+    if(openingVideo&&soundPrompt){
+      const hero=openingVideo.closest('.opening-hero');
+      const setCinemaMode=(active)=>{hero?.classList.toggle('video-focus',active);openingVideo.setAttribute('aria-pressed',String(active));};
+      soundPromptTimer=setTimeout(()=>soundPrompt.classList.add('visible'),2200);
+      soundPrompt.addEventListener('click',async(event)=>{event.stopPropagation();clearTimeout(soundPromptTimer);try{openingVideo.muted=!openingVideo.muted;openingVideo.volume=1;await openingVideo.play();setCinemaMode(true);soundPrompt.classList.add('visible');updateSoundButton();}catch(error){openingVideo.muted=true;updateSoundButton();}});
+      openingVideo.addEventListener('click',async()=>{try{await openingVideo.play();setCinemaMode(!hero?.classList.contains('video-focus'));}catch(error){setCinemaMode(true);}});
+      openingVideo.addEventListener('play',()=>setCinemaMode(true));
+      openingVideo.addEventListener('pause',()=>setCinemaMode(false));
+      openingVideo.addEventListener('ended',()=>setCinemaMode(false));
+      openingVideo.addEventListener('volumechange',updateSoundButton);
+      document.addEventListener('keydown',(event)=>{if(event.key==='Escape')setCinemaMode(false);});
       updateSoundButton();
     }
-
-    const startGame = () => {
-      transition?.classList.add('active');
-      setTimeout(() => { window.location.href = 'game.html'; }, 650);
-    };
-    document.getElementById('introPlayBtn')?.addEventListener('click', startGame);
-    document.getElementById('bottomPlayBtn')?.addEventListener('click', startGame);
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('show');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.14 });
-    document.querySelectorAll('.reveal:not(.show)').forEach((el) => observer.observe(el));
+    const startGame=()=>{transition?.classList.add('active');setTimeout(()=>{window.location.href='game.html';},650);};document.getElementById('introPlayBtn')?.addEventListener('click',startGame);document.getElementById('bottomPlayBtn')?.addEventListener('click',startGame);
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('show');observer.unobserve(entry.target);}}),{threshold:.14});document.querySelectorAll('.reveal:not(.show)').forEach(el=>observer.observe(el));
   </script>
 </body>
 </html>

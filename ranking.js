@@ -8,6 +8,7 @@ const els = {
   pdfDropZone: document.getElementById("pdfDropZone"),
   pdfImportStatus: document.getElementById("pdfImportStatus"),
   toast: document.getElementById("toast"),
+  podium: document.getElementById("podium"),
   adminGate: document.getElementById("adminGate"),
   adminPanel: document.getElementById("adminPanel"),
   adminPassword: document.getElementById("adminPassword"),
@@ -134,8 +135,23 @@ function sortLeaderboard(rows) {
     (a.submittedAt || "").localeCompare(b.submittedAt || "")
   );
 }
+function renderPodium(rows) {
+  if (!els.podium) return;
+  const top = rows.slice(0, 3);
+  if (!top.length) {
+    els.podium.innerHTML = `<div class="podium-empty">Top 3 sẽ xuất hiện sau khi import PDF kết quả.</div>`;
+    return;
+  }
+  const order = top.length === 3 ? [top[1], top[0], top[2]] : top;
+  els.podium.innerHTML = order.map(row => {
+    const actualRank = top.indexOf(row) + 1;
+    const rankClass = actualRank === 1 ? "first" : actualRank === 2 ? "second" : "third";
+    return `<article class="podium-card ${rankClass}"><div class="podium-rank">#${actualRank}</div><h3>${escapeHtml(row.teamName)}</h3><strong>${row.score} điểm</strong><p>${formatTime(row.timeSeconds)} · ${row.correct ?? "--"} câu đúng</p></article>`;
+  }).join("");
+}
 function renderLeaderboard() {
   const rows = sortLeaderboard(getLeaderboard());
+  renderPodium(rows);
   if (!rows.length) {
     els.leaderBody.innerHTML = `<tr><td colspan="11">Chưa import phiếu kết quả PDF nào.</td></tr>`;
     return;

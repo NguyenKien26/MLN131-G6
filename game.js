@@ -3,7 +3,7 @@ const stations = [
     "icon": "🕊️",
     "title": "Tự do tín ngưỡng và không tín ngưỡng",
     "concept": "Quyền tự do tín ngưỡng · Không tín ngưỡng",
-    "difficulty": "Rất khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "TỰ DO NIỀM TIN",
     "intro": "Trạm mở đầu nhưng không dễ: người chơi phải phân biệt được quyền tự do tín ngưỡng với tự do tuyệt đối, đồng thời hiểu rằng quyền này bao gồm cả người có đạo lẫn người không có đạo.",
     "summary": "Bạn đã vượt qua trạm 1: tự do tín ngưỡng không chỉ là quyền theo tôn giáo, mà còn là quyền không theo, không bị ép buộc, không bị kỳ thị và luôn gắn với khuôn khổ pháp luật.",
@@ -89,7 +89,7 @@ const stations = [
     "icon": "🤝",
     "title": "Bình đẳng tôn giáo và đại đoàn kết dân tộc",
     "concept": "Bình đẳng · Đại đoàn kết",
-    "difficulty": "Rất khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "ĐẠI ĐOÀN KẾT",
     "intro": "Trạm này kiểm tra khả năng nhìn ra mối liên hệ giữa bình đẳng tôn giáo với khối đại đoàn kết toàn dân tộc, tránh cả kỳ thị công khai lẫn định kiến ngầm.",
     "summary": "Bạn đã vượt qua trạm 2: bình đẳng tôn giáo không tách khỏi đại đoàn kết dân tộc; mọi thái độ kỳ thị, loại trừ hoặc chia rẽ đều đi ngược tinh thần chương 6.",
@@ -452,7 +452,7 @@ const stations = [
   }
 ];
 
-const questionLimitSeconds = 60;
+const questionLimitSeconds = 55;
 const wrongTimePenalty = 8;
 const timeoutTimePenalty = 10;
 const hintTimePenalty = 10;
@@ -474,6 +474,9 @@ let competitionConnected = false;
 let competitionStarted = false;
 let teamJoinedWaiting = false;
 let adminStartedAt = null;
+let fullscreenRequired = false;
+let reconnectRestoreApplied = false;
+let progressEmitTimer = null;
 
 function freshState() {
   return {
@@ -683,7 +686,18 @@ function bootCompetitionClient() {
   competitionSocket.on("team-join-ok", payload => {
     teamJoinedWaiting = true;
     if (payload?.teamName) state.playerName = payload.teamName;
-    setWaitingStatus("Đã vào phòng chờ · chờ admin bắt đầu", "pending");
+    if (payload?.gameState && !reconnectRestoreApplied) {
+      const restored = payload.gameState;
+      state = { ...freshState(), ...restored, playerName: state.playerName || payload.teamName || restored.playerName };
+      reconnectRestoreApplied = true;
+      localStorage.setItem(stateKey, JSON.stringify(state));
+      renderAll();
+      updateTimer();
+      showToast("Đã khôi phục phiên chơi của nhóm từ server.");
+      setWaitingStatus(state.finished ? "Đã khôi phục kết quả đã hoàn thành" : "Đã khôi phục tiến trình · sẵn sàng tiếp tục", "ok");
+    } else {
+      setWaitingStatus("Đã vào phòng chờ · chờ admin bắt đầu", "pending");
+    }
     updateStartGate();
   });
   competitionSocket.on("team-join-error", payload => {
@@ -696,8 +710,8 @@ function bootCompetitionClient() {
     competitionStarted = Boolean(payload?.started);
     adminStartedAt = payload?.startedAt || null;
     if (competitionStarted && !state.started && teamJoinedWaiting) {
-      setWaitingStatus("Admin đã mở trận · đang khởi động", "ok");
-      beginGame(true);
+      setWaitingStatus("Admin đã mở trận · nhấn để vào toàn màn hình", "ok");
+      showFullscreenGate();
     } else {
       updateStartGate();
     }
@@ -706,8 +720,8 @@ function bootCompetitionClient() {
     competitionStarted = true;
     adminStartedAt = payload?.startedAt || Date.now();
     if (teamJoinedWaiting && !state.started) {
-      setWaitingStatus("Admin đã mở trận · bắt đầu!", "ok");
-      beginGame(true);
+      setWaitingStatus("Admin đã mở trận · nhấn để vào toàn màn hình", "ok");
+      showFullscreenGate();
     }
     updateStartGate();
   });
@@ -724,6 +738,12 @@ function bootCompetitionClient() {
 
 function persist() {
   localStorage.setItem(stateKey, JSON.stringify(state));
+  if (progressEmitTimer) clearTimeout(progressEmitTimer);
+  progressEmitTimer = setTimeout(() => {
+    if (competitionSocket?.connected && teamJoinedWaiting && state.playerName) {
+      competitionSocket.emit("team-progress", { teamName: state.playerName, gameState: state });
+    }
+  }, 120);
 }
 
 function seededRandom(n) {
@@ -1151,6 +1171,56 @@ function playTone(type) {
   } catch (_) {}
 }
 
+function ensureFullscreenGateElement() {
+  let gate = document.getElementById("fullscreenGate");
+  if (gate) return gate;
+  gate = document.createElement("div");
+  gate.id = "fullscreenGate";
+  gate.innerHTML = `
+    <div class="fullscreen-gate-card">
+      <span class="fullscreen-gate-kicker">CHẾ ĐỘ THI ĐẤU</span>
+      <h2>Admin đã bắt đầu</h2>
+      <p>Nhấn nút bên dưới để vào toàn màn hình và tiếp tục phần thi.</p>
+      <button id="enterFullscreenBtn" type="button">Vào toàn màn hình</button>
+      <small>Thoát toàn màn hình hoặc chuyển tab sẽ được hệ thống ghi nhận.</small>
+    </div>`;
+  document.body.appendChild(gate);
+  const style = document.createElement("style");
+  style.textContent = `
+    #fullscreenGate{position:fixed;inset:0;z-index:99999;display:none;place-items:center;padding:24px;background:rgba(6,11,20,.92);backdrop-filter:blur(18px)}
+    #fullscreenGate.active{display:grid}.fullscreen-gate-card{width:min(520px,100%);padding:34px;border:1px solid rgba(230,186,95,.45);border-radius:24px;text-align:center;background:linear-gradient(145deg,rgba(25,31,44,.96),rgba(12,17,27,.98));box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 50px rgba(230,186,95,.12);color:#f7f0df}
+    .fullscreen-gate-kicker{letter-spacing:.18em;font-size:.75rem;color:#e6ba5f}.fullscreen-gate-card h2{margin:10px 0 8px;font-size:2rem}.fullscreen-gate-card p{opacity:.82;line-height:1.6}
+    #enterFullscreenBtn{margin:16px 0 12px;padding:14px 24px;border:0;border-radius:999px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#f0cc7a,#d59b3f);color:#172015;box-shadow:0 10px 30px rgba(213,155,63,.28)}
+    .fullscreen-gate-card small{display:block;opacity:.62;line-height:1.5}`;
+  document.head.appendChild(style);
+  gate.querySelector("#enterFullscreenBtn")?.addEventListener("click", async () => {
+    try { await document.documentElement.requestFullscreen?.(); } catch (_) {}
+    gate.classList.remove("active");
+    fullscreenRequired = false;
+    beginGame(true);
+  });
+  return gate;
+}
+
+function showFullscreenGate() {
+  fullscreenRequired = true;
+  ensureFullscreenGateElement().classList.add("active");
+}
+
+function reportAntiCheat(type) {
+  if (!state.started || state.finished || !teamJoinedWaiting) return;
+  competitionSocket?.emit("anti-cheat-event", { teamName: state.playerName, type });
+}
+
+document.addEventListener("fullscreenchange", () => {
+  if (state.started && !state.finished && !document.fullscreenElement) {
+    reportAntiCheat("fullscreenExit");
+    showFullscreenGate();
+  }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) reportAntiCheat("hidden"); });
+window.addEventListener("blur", () => reportAntiCheat("blur"));
+
 async function startGame() {
   if (state.finished) {
     document.getElementById("certificate").scrollIntoView({ behavior: "smooth" });
@@ -1180,8 +1250,8 @@ async function beginGame(fromAdmin = false) {
     state.started = true;
     state.startAt = Date.now();
     ensureQuestionTimer(true);
-    showToast(fromAdmin ? "Admin đã mở trận. Bắt đầu thi!" : "Hardcore mode: 60s/câu · đúng nhanh nhiều điểm · sai mất combo!");
-    if (!fromAdmin && document.documentElement.requestFullscreen) {
+    showToast(fromAdmin ? "Admin đã mở trận. Bắt đầu thi!" : "Hardcore mode: 55s/câu · đúng nhanh nhiều điểm · sai mất combo!");
+    if (!fromAdmin && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
   }
@@ -1412,6 +1482,19 @@ function renderMap() {
     btn.classList.toggle("locked", !isStationUnlocked(i));
     btn.disabled = !isStationUnlocked(i);
   });
+
+  document.querySelectorAll(".journey-node").forEach((node) => {
+    const i = Number(node.dataset.station);
+    node.classList.toggle("active", i === state.currentStation);
+    node.classList.toggle("done", state.stationDone[i]);
+    node.classList.toggle("locked", !isStationUnlocked(i));
+  });
+
+  const journeyCurrentLabel = document.getElementById("journeyCurrentLabel");
+  if (journeyCurrentLabel) {
+    const shortNames = ["Tự do", "Đoàn kết", "Hướng thiện", "Pháp luật", "Đồng hành"];
+    journeyCurrentLabel.textContent = `Đang ở Trạm ${state.currentStation + 1} · ${shortNames[state.currentStation]}`;
+  }
 }
 
 function renderPassport() {
@@ -1446,7 +1529,7 @@ function renderProgress() {
   } else {
     updateStartGate();
   }
-  els.securityText.textContent = `Hardcore mode: 60s/câu. Rời tab bị phạt tăng dần, mất combo. Đã rời tab: ${state.awayCount} lần.`;
+  els.securityText.textContent = `Hardcore mode: 55s/câu. Rời tab bị phạt tăng dần, mất combo. Đã rời tab: ${state.awayCount} lần.`;
 }
 
 function renderCertificate() {

@@ -11,6 +11,20 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "MLN131";
 
 const state = { started: false, startedAt: null, participants: [] };
 
+function safeGameState(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  try {
+    const json = JSON.stringify(value);
+    if (json.length > 200000) return null;
+    return JSON.parse(json);
+  } catch (_) { return null; }
+}
+
+function findTeam(teamName) {
+  const key = cleanName(teamName).toLocaleLowerCase("vi");
+  return state.participants.find(p => p.teamName.toLocaleLowerCase("vi") === key);
+}
+
 function cleanName(name) {
   return String(name || "").trim().replace(/\s+/g, " ").slice(0, 32);
 }
@@ -51,11 +65,46 @@ io.on("connection", socket => {
     if (duplicate) return socket.emit("team-join-error", { message: "Tên nhóm này đang được sử dụng." });
 
     const existing = state.participants.find(p => p.socketId === socket.id || p.teamName.toLocaleLowerCase("vi") === teamName.toLocaleLowerCase("vi"));
+    const resumed = Boolean(existing?.gameState);
     if (existing) Object.assign(existing, { socketId: socket.id, teamName, lastSeenAt: new Date().toISOString(), online: true });
-    else state.participants.push({ socketId: socket.id, teamName, joinedAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), online: true });
+    else state.participants.push({ socketId: socket.id, teamName, joinedAt: new Date().toISOString(), lastSeenAt: new Date().toISOString(), online: true, gameState: null, violations: { fullscreenExit: 0, hidden: 0, blur: 0 } });
 
-    socket.emit("team-join-ok", { teamName });
+    socket.data.teamName = teamName;
+    const participant = findTeam(teamName);
+    socket.emit("team-join-ok", { teamName, resumed, gameState: participant?.gameState || null });
     socket.emit("competition-state", { started: state.started, startedAt: state.startedAt });
+    emitAdminState();
+  });
+
+
+  socket.on("team-progress", payload => {
+    const teamName = cleanName(payload?.teamName || socket.data.teamName);
+    if (!teamName) return;
+    const participant = findTeam(teamName);
+    if (!participant || participant.socketId !== socket.id) return;
+    const gameState = safeGameState(payload?.gameState);
+    if (!gameState) return;
+    participant.gameState = gameState;
+    participant.lastSeenAt = new Date().toISOString();
+    participant.progress = {
+      score: Number(gameState.score) || 0,
+      correct: Number(gameState.correct) || 0,
+      currentStation: Number(gameState.currentStation) || 0,
+      currentChallenge: Number(gameState.currentChallenge) || 0,
+      finished: Boolean(gameState.finished)
+    };
+    emitAdminState();
+  });
+
+  socket.on("anti-cheat-event", payload => {
+    const teamName = cleanName(payload?.teamName || socket.data.teamName);
+    const participant = findTeam(teamName);
+    if (!participant || participant.socketId !== socket.id) return;
+    participant.violations ||= { fullscreenExit: 0, hidden: 0, blur: 0 };
+    const type = ["fullscreenExit", "hidden", "blur"].includes(payload?.type) ? payload.type : null;
+    if (!type) return;
+    participant.violations[type] = (participant.violations[type] || 0) + 1;
+    participant.lastViolationAt = new Date().toISOString();
     emitAdminState();
   });
 

@@ -3,7 +3,7 @@ const stations = [
     "icon": "🕊️",
     "title": "Tự do tín ngưỡng và không tín ngưỡng",
     "concept": "Quyền tự do tín ngưỡng · Không tín ngưỡng",
-    "difficulty": "Rất khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "TỰ DO NIỀM TIN",
     "intro": "Trạm mở đầu nhưng không dễ: người chơi phải phân biệt được quyền tự do tín ngưỡng với tự do tuyệt đối, đồng thời hiểu rằng quyền này bao gồm cả người có đạo lẫn người không có đạo.",
     "summary": "Bạn đã vượt qua trạm 1: tự do tín ngưỡng không chỉ là quyền theo tôn giáo, mà còn là quyền không theo, không bị ép buộc, không bị kỳ thị và luôn gắn với khuôn khổ pháp luật.",
@@ -89,7 +89,7 @@ const stations = [
     "icon": "🤝",
     "title": "Bình đẳng tôn giáo và đại đoàn kết dân tộc",
     "concept": "Bình đẳng · Đại đoàn kết",
-    "difficulty": "Rất khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "ĐẠI ĐOÀN KẾT",
     "intro": "Trạm này kiểm tra khả năng nhìn ra mối liên hệ giữa bình đẳng tôn giáo với khối đại đoàn kết toàn dân tộc, tránh cả kỳ thị công khai lẫn định kiến ngầm.",
     "summary": "Bạn đã vượt qua trạm 2: bình đẳng tôn giáo không tách khỏi đại đoàn kết dân tộc; mọi thái độ kỳ thị, loại trừ hoặc chia rẽ đều đi ngược tinh thần chương 6.",
@@ -452,7 +452,7 @@ const stations = [
   }
 ];
 
-const questionLimitSeconds = 60;
+const questionLimitSeconds = 55;
 const wrongTimePenalty = 8;
 const timeoutTimePenalty = 10;
 const hintTimePenalty = 10;
@@ -1059,7 +1059,7 @@ async function startGame() {
     state.started = true;
     state.startAt = Date.now();
     ensureQuestionTimer(true);
-    showToast("Hardcore mode: 60s/câu · đúng nhanh nhiều điểm · sai mất combo!");
+    showToast("Hardcore mode: 55s/câu · đúng nhanh nhiều điểm · sai mất combo!");
     if (document.documentElement.requestFullscreen) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
@@ -1319,7 +1319,7 @@ function renderProgress() {
   els.runStatus.textContent = state.finished ? "Đã hoàn thành" : state.started ? "Đang thi" : "Chưa bắt đầu";
   els.startBtn.textContent = state.started ? (state.finished ? "Xem kết quả" : "Tiếp tục thi") : "Vào thử thách";
   els.quickStartBtn.textContent = state.started ? (state.finished ? "Kết quả" : "Tiếp tục") : "Bắt đầu";
-  els.securityText.textContent = `Hardcore mode: 60s/câu. Rời tab bị phạt tăng dần, mất combo. Đã rời tab: ${state.awayCount} lần.`;
+  els.securityText.textContent = `Hardcore mode: 55s/câu. Rời tab bị phạt tăng dần, mất combo. Đã rời tab: ${state.awayCount} lần.`;
 }
 
 function renderCertificate() {
