@@ -25,8 +25,10 @@
       <span>Sai <strong id="mistakeText">0</strong></span>
       <span>Combo <strong id="comboText">0</strong></span>
       <span>Tiến độ <strong id="challengeText">0/25</strong></span>
+      <span>Ống nước <strong id="pipeCountText">0/25</strong></span>
     </div>
     <div class="hud-actions">
+      <button id="viewPipeBtn" class="mini-btn pipe-shortcut" type="button">Xem ống nước</button>
       <button id="quickStartBtn" class="mini-btn">Bắt đầu</button>
       <button id="soundBtn" class="mini-btn subtle" aria-pressed="false">Âm thanh: tắt</button>
       <button id="endGameBtn" class="mini-btn danger-mini" type="button">Kết thúc</button>
@@ -40,6 +42,7 @@
     <nav class="top-nav" aria-label="Điều hướng chính">
       <a href="index.html">Giới thiệu</a>
       <a href="game.html#play-area">Game</a>
+      <a href="game.html#pipePuzzle">Ống nước</a>
       <a href="game.html#certificate">Kết quả</a>
     </nav>
   </header>
@@ -50,7 +53,7 @@
         <h1>Sống tốt đời, đẹp đạo<br><span>Tôn giáo đồng hành cùng dân tộc</span></h1>
         <p class="lead">Phiên bản Hardcore Group Challenge: các nhóm đăng ký tên trước, chờ admin mở trận rồi mới được bắt đầu đồng loạt. 55 giây mỗi câu, đúng nhanh nhiều điểm, combo mạnh, sai mất combo.</p>
         <div class="player-card" aria-label="Phòng chờ thi đấu theo nhóm">
-          <div class="room-grid pdf-mode waiting-mode">
+          <div class="room-grid live-mode waiting-mode">
             <div class="field-block">
               <label for="playerName">Tên nhóm</label>
               <input id="playerName" maxlength="32" placeholder="Ví dụ: Nhóm 3 - MLN131" autocomplete="off" spellcheck="false" />
@@ -142,7 +145,7 @@
           <div class="station-lens">
             <div><span>Khái niệm chương 6</span><strong id="stationConcept">Tự do tín ngưỡng</strong></div>
             <div><span>Dấu hộ chiếu</span><strong id="stationStamp">Chưa mở</strong></div>
-            <div><span>Độ khó</span><strong id="stationDifficulty"> SIUUU </strong></div>
+            <div><span>Độ khó</span><strong id="stationDifficulty">🐣 Gà mờ</strong></div>
           </div>
 
           <div class="challenge-steps" id="stepTabs"></div>
@@ -181,6 +184,61 @@
       </div>
     </section>
 
+    <section id="pipePuzzle" class="pipe-puzzle section-shell" aria-labelledby="pipePuzzleTitle">
+      <div class="pipe-puzzle-shell">
+        <div class="pipe-puzzle-copy">
+          <p class="eyebrow">Kho ống nước trực tiếp · 25 mảnh tri thức</p>
+          <h2 id="pipePuzzleTitle">Khơi dòng đại đoàn kết</h2>
+          <p>Mỗi câu trả lời đúng sẽ làm lộ ra <strong>1 đoạn ống</strong>. Trong bảng chỉ có <strong>một tuyến thắng duy nhất</strong>: dòng nước phải lần lượt đi qua ba van <strong>Tôn trọng khác biệt → Tuân thủ pháp luật → Đại đoàn kết</strong>, không được rò sang nhánh phụ, rồi mới tới bể cá. Khi nước đầy bể 100%, chú cá được cứu và hệ thống tự động tổng kết kết quả.</p>
+          <div class="pipe-puzzle-stats">
+            <div><span>Ống đã nhận</span><strong id="pipeEarnedText">0/25</strong></div>
+            <div><span>Lượt xoay · tham khảo</span><strong id="pipeMovesText">0</strong></div>
+            <div><span>Van bắt buộc</span><strong id="pipeValveText">0/3</strong></div>
+            <div><span>Trạng thái</span><strong id="pipeStatusText">Đang thu thập</strong></div>
+          </div>
+          <div class="pipe-legend">
+            <span><i class="legend-water"></i>Đường nước đang nối đúng từ nguồn</span>
+            <span><i class="legend-dry"></i>Ống chưa kết nối với dòng nước</span>
+            <span><i class="legend-valve"></i>Van 1 → 2 → 3 bắt buộc</span>
+            <span><i class="legend-locked"></i>Ô chưa trả lời đúng</span>
+          </div>
+          <button id="shufflePipeBtn" class="btn ghost" type="button" disabled>Mở đủ 25 ống để xáo</button>
+        </div>
+        <div class="pipe-game-stage fish-rescue-stage">
+          <div id="waterReservoir" class="water-reservoir" aria-label="Bể cấp nước đang đầy">
+            <div class="reservoir-frame">
+              <div class="reservoir-water"><i></i><i></i><i></i></div>
+              <div class="reservoir-cap"></div>
+              <div class="reservoir-nozzle"></div>
+            </div>
+            <b>Bể cấp nước</b>
+            <small>Đang đầy</small>
+          </div>
+
+          <div id="pipeBoard" class="pipe-board" role="grid" aria-label="Bảng ghép 25 đoạn ống nước"></div>
+
+          <div id="fishTank" class="fish-tank empty" style="--fish-fill:0%" aria-label="Bể cá đang cạn">
+            <div class="fish-tank-frame">
+              <div id="fishTankWater" class="fish-tank-water"></div>
+              <div class="tank-caustics"></div>
+              <div class="tank-sand"></div>
+              <div class="tank-plant plant-a"></div>
+              <div class="tank-plant plant-b"></div>
+              <div class="tank-bubbles"><i></i><i></i><i></i></div>
+              <div id="fishCharacter" class="fish-character" aria-hidden="true">🐟</div>
+              <div id="fishThanks" class="fish-thanks" role="status">Cảm ơn bạn nhé! 💙</div>
+            </div>
+            <div class="fish-tank-caption">
+              <b>Bể cá cần cứu</b>
+              <span id="fishFillText">0%</span>
+            </div>
+            <small id="fishRescueStatus">Bể đang cạn · chú cá đang cần được cứu</small>
+          </div>
+          <div id="pipeVictory" class="pipe-victory hidden" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="passport" class="passport-section section-shell">
       <div class="section-title compact">
         <p class="eyebrow">Hộ chiếu số</p>
@@ -207,7 +265,7 @@
         <div class="cert-mark">★</div>
         <p class="eyebrow">Bảng kết quả thi nhóm</p>
         <h2>Kết quả Hardcore Group Challenge</h2>
-        <p id="certStatus">Hoàn thành đủ 25 thử thách để tải phiếu kết quả PDF và nộp cho admin để xếp hạng.</p>
+        <p id="certStatus">Hoàn thành đủ 25 thử thách, dẫn nước đầy bể cá 100% để gửi kết quả tự động đến admin.</p>
         <div class="player-result"><span>Người chơi</span><strong id="finalPlayer">Chưa nhập</strong></div>
         <div class="result-grid">
           <div><span>Thời gian</span><strong id="finalTime">--:--</strong></div>
@@ -223,7 +281,7 @@
         <div class="result-code"><span>Mã xác thực</span><strong id="resultCode">VDH-CHUA-MO</strong></div>
         <blockquote>“Tốt đời là trách nhiệm với đất nước. Đẹp đạo là hướng con người đến điều thiện.”</blockquote>
         <div class="cert-actions">
-          <button id="downloadPdfBtn" class="btn ghost" disabled>Tải phiếu kết quả PDF</button>
+          <span class="live-result-note">Kết quả hoàn thành sẽ tự động gửi đến trang Ranking của admin.</span>
           <button id="resetBtn" class="btn danger">Reset / Lượt nhóm mới</button>
         </div>
       </div>
@@ -243,7 +301,6 @@
   <footer class="site-footer">MLN131 · Chương 6 · Vấn đề dân tộc và tôn giáo trong thời kỳ quá độ lên chủ nghĩa xã hội</footer>
   <div id="toast" class="toast" role="status"></div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

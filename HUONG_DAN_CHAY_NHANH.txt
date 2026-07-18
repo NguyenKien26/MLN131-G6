@@ -7,10 +7,12 @@ HUONG DAN CHAY NHANH
 5. Dua link IP hien tren man hinh cho cac nhom, vi du: http://192.168.1.25:3000/game.html
 6. Cac nhom nhap ten va bam Tham gia phong cho.
 7. Admin bam Bat dau toan bo nhom.
-8. Nhom choi xong tai PDF ket qua.
-9. Admin upload cac PDF vao ranking.html de xep hang.
+8. Nhom hoan thanh 25 cau va noi thong duong ong.
+9. Ket qua tu dong hien tren trang ranking cua admin va duoc sap hang.
+
+KHONG CAN TAI HOAC UPLOAD FILE PDF.
 
 LUU Y:
 - Khong tat cua so server khi dang thi.
-- Server khong dung database.
+- Neu rot mang, nhom nhap lai dung ten cu de tiep tuc.
 - Neu cac nhom khong vao duoc, kiem tra cung Wi-Fi/LAN hoac Windows Firewall.

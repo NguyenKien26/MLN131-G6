@@ -28,13 +28,13 @@
       <div class="section-title">
         <p class="eyebrow">Trang quản trị thi đấu</p>
         <h1 class="ranking-title">Admin điều khiển & xếp hạng</h1>
-        <p>Admin xem nhóm đã tham gia phòng chờ, bấm bắt đầu để mở trận đồng loạt, sau đó upload phiếu kết quả PDF để xếp hạng.</p>
+        <p>Admin theo dõi phòng chờ, mở trận đồng loạt và nhận kết quả tự động ngay khi từng nhóm hoàn thành. Không cần tải hoặc upload PDF.</p>
       </div>
       <div class="ranking-flow">
         <div><strong>1</strong><span>Nhóm vào phòng chờ</span></div>
         <div><strong>2</strong><span>Admin bấm bắt đầu</span></div>
-        <div><strong>3</strong><span>Nhóm tải PDF kết quả</span></div>
-        <div><strong>4</strong><span>Admin upload PDF xếp hạng</span></div>
+        <div><strong>3</strong><span>Nhóm hoàn thành thử thách</span></div>
+        <div><strong>4</strong><span>Kết quả tự động lên BXH</span></div>
       </div>
     </section>
 
@@ -78,21 +78,19 @@
 
     <section id="leaderboard" class="leaderboard section-shell admin-only hidden">
       <div class="section-title compact">
-        <p class="eyebrow">Bảng xếp hạng từ PDF</p>
-        <h2>Admin điều khiển & xếp hạng</h2>
-        <p>Mỗi nhóm tải phiếu kết quả PDF sau khi chơi xong. Người tổng hợp kéo thả hoặc chọn nhiều PDF vào đây, website sẽ đọc điểm số rồi tự xếp hạng.</p>
+        <p class="eyebrow">Bảng xếp hạng trực tiếp</p>
+        <h2>Kết quả tự động theo thời gian thực</h2>
+        <p>Khi một nhóm hoàn thành màn nối ống nước, kết quả được gửi thẳng lên server. Bảng xếp hạng ưu tiên điểm cao, thời gian thấp, ít lỗi và combo cao; số lượt xoay ống không ảnh hưởng thứ hạng.</p>
       </div>
       <div class="leaderboard-card">
-        <div id="podium" class="podium-wrap"><div class="podium-empty">Top 3 sẽ xuất hiện sau khi import PDF kết quả.</div></div>
-        <div id="pdfDropZone" class="pdf-drop-zone">
-          <strong>📄 Upload phiếu kết quả PDF</strong>
-          <p>Kéo thả nhiều file PDF vào đây hoặc bấm để chọn file. Chỉ nhận PDF được tải từ chính website này.</p>
-          <input id="pdfUploadInput" type="file" accept="application/pdf,.pdf" multiple hidden />
-          <span id="pdfImportStatus">Chưa import file nào.</span>
+        <div id="podium" class="podium-wrap"><div class="podium-empty">Top 3 sẽ xuất hiện ngay khi có nhóm đầu tiên hoàn thành.</div></div>
+        <div class="live-ranking-strip" aria-live="polite">
+          <span class="live-ranking-dot" aria-hidden="true"></span>
+          <div><strong id="liveRankingStatus">Đang chờ kết quả trực tiếp...</strong><p>Kết quả được đồng bộ tự động qua Socket.IO, không cần thao tác với file PDF.</p></div>
         </div>
         <div class="leader-actions">
           <button id="exportCsvBtn" class="btn ghost" type="button">Xuất CSV</button>
-          <button id="clearLeaderboardBtn" class="btn danger" type="button">Xóa BXH đã import</button>
+          <button id="clearLeaderboardBtn" class="btn danger" type="button">Xóa bảng xếp hạng</button>
         </div>
         <div class="leader-table-wrap">
           <table class="leader-table">
@@ -112,7 +110,7 @@
               </tr>
             </thead>
             <tbody id="leaderBody">
-              <tr><td colspan="11">Chưa có nhóm nào hoàn thành.</td></tr>
+              <tr><td colspan="11">Chưa có nhóm nào hoàn thành. Bảng sẽ tự cập nhật mà không cần upload PDF.</td></tr>
             </tbody>
           </table>
         </div>
@@ -124,7 +122,6 @@
   <footer class="site-footer">MLN131 · Chương 6 · Vấn đề dân tộc và tôn giáo trong thời kỳ quá độ lên chủ nghĩa xã hội</footer>
   <div id="toast" class="toast" role="status"></div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="ranking.js"></script>
 </body>
 </html>

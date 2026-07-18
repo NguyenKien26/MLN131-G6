@@ -1,0 +1,15 @@
+LỖI "packages.applied-caas-gateway... ETIMEDOUT"
+
+Nguyên nhân: package-lock.json cũ từng chứa địa chỉ registry nội bộ của môi trường đóng gói.
+Bản này đã đổi toàn bộ sang registry công khai: https://registry.npmjs.org/
+
+Cách chạy:
+1. Giải nén ZIP vào một thư mục mới.
+2. Đóng các cửa sổ Node/VS Code đang dùng project cũ.
+3. Nhấp đúp CHAY_SERVER_LAN.cmd.
+
+Nếu thư viện vẫn lỗi:
+- Nhấp đúp SUA_LOI_NPM.cmd một lần.
+- Sau đó chạy lại CHAY_SERVER_LAN.cmd.
+
+Không cần sao chép node_modules giữa các máy.

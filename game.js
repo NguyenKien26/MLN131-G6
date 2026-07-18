@@ -180,7 +180,7 @@ const stations = [
     "icon": "🌱",
     "title": "Phát huy giá trị tốt đẹp của tôn giáo",
     "concept": "Nhân ái · Hướng thiện · Trách nhiệm xã hội",
-    "difficulty": "Cực khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "HƯỚNG THIỆN",
     "intro": "Đây là trạm thiên về tư duy biện chứng: phải thấy được mặt tích cực có thể phát huy từ tôn giáo, nhưng không rơi vào tuyệt đối hóa hoặc bỏ qua điều kiện pháp luật, minh bạch, lợi ích chung.",
     "summary": "Bạn đã vượt qua trạm 3: phát huy giá trị tốt đẹp của tôn giáo là phát huy các giá trị nhân ái, bao dung, hướng thiện và trách nhiệm xã hội trong khuôn khổ pháp luật và lợi ích cộng đồng.",
@@ -271,7 +271,7 @@ const stations = [
     "icon": "⚖️",
     "title": "Ranh giới giữa phát huy giá trị và lợi dụng tôn giáo",
     "concept": "Tôn trọng quyền · Đấu tranh với vi phạm",
-    "difficulty": "Cực khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "PHÁP LUẬT & TRÁCH NHIỆM",
     "intro": "Đây là trạm khó nhất về mặt khái niệm: người chơi phải nhận ra bảo vệ quyền tự do tín ngưỡng không hề mâu thuẫn với việc xử lý nghiêm hành vi lợi dụng tôn giáo để trục lợi, kích động hoặc vi phạm pháp luật.",
     "summary": "Bạn đã vượt qua trạm 4: bảo vệ quyền tự do tín ngưỡng không đồng nghĩa dung túng cho hành vi lợi dụng tôn giáo; điều cần bảo vệ là quyền hợp pháp, điều cần đấu tranh là hành vi vi phạm.",
@@ -362,7 +362,7 @@ const stations = [
     "icon": "🇻🇳",
     "title": "Tôn giáo đồng hành cùng dân tộc trong đời sống xã hội",
     "concept": "Thi đua yêu nước · Môi trường · An sinh",
-    "difficulty": "Cực khó",
+    "difficulty": "🐣 Gà mờ",
     "stamp": "ĐỒNG HÀNH CÙNG DÂN TỘC",
     "intro": "Trạm cuối tổng hợp toàn bài: tôn giáo đồng hành cùng dân tộc không dừng ở khẩu hiệu mà thể hiện qua hoạt động yêu nước, từ thiện, bảo vệ môi trường và trách nhiệm xã hội cụ thể.",
     "summary": "Bạn đã vượt qua trạm 5: “sống tốt đời, đẹp đạo” được thể hiện bằng sự kết hợp giữa niềm tin tốt đẹp với trách nhiệm công dân, phong trào thi đua yêu nước và các hoạt động vì cộng đồng.",
@@ -462,7 +462,6 @@ const multiWrongPenalty = 450;
 const timeoutScorePenalty = 300;
 const hintScorePenalty = 200;
 const stateKey = "vdh-hardcore-state";
-const leaderboardKey = "vdh-hardcore-leaderboard";
 const totalChallenges = stations.reduce((sum, s) => sum + s.challenges.length, 0);
 const letters = "ABCDE";
 
@@ -506,8 +505,13 @@ function freshState() {
     stationDone: stations.map(() => false),
     hintUsed: stations.map(s => s.challenges.map(() => false)),
     resultCode: null,
-    submittedLocal: false,
-    submissionId: null
+    liveResultSent: false,
+    adminPipeTest: false,
+    pipePuzzleUnlocked: false,
+    pipePuzzleSolved: false,
+    fishTankFill: 0,
+    pipeMoves: 0,
+    pipeRotations: []
   };
 }
 
@@ -525,10 +529,15 @@ state.timeouts = Number.isFinite(state.timeouts) ? state.timeouts : 0;
 state.slowAnswers = Number.isFinite(state.slowAnswers) ? state.slowAnswers : 0;
 state.noSPlus = Boolean(state.noSPlus);
 state.answerTimes = Array.isArray(state.answerTimes) ? state.answerTimes : [];
-state.submittedLocal = Boolean(state.submittedLocal);
-state.submissionId = state.submissionId || null;
+state.liveResultSent = Boolean(state.liveResultSent);
+state.adminPipeTest = Boolean(state.adminPipeTest);
 state.questionKey = state.questionKey || null;
 state.questionStartedAt = state.questionStartedAt || null;
+state.pipePuzzleUnlocked = Boolean(state.pipePuzzleUnlocked);
+state.pipePuzzleSolved = Boolean(state.pipePuzzleSolved);
+state.fishTankFill = Number.isFinite(state.fishTankFill) ? Math.max(0, Math.min(100, state.fishTankFill)) : (state.pipePuzzleSolved ? 100 : 0);
+state.pipeMoves = Number.isFinite(state.pipeMoves) ? state.pipeMoves : 0;
+state.pipeRotations = Array.isArray(state.pipeRotations) ? state.pipeRotations : [];
 
 const els = {
   timerText: document.getElementById("timerText"),
@@ -537,7 +546,9 @@ const els = {
   mistakeText: document.getElementById("mistakeText"),
   comboText: document.getElementById("comboText"),
   challengeText: document.getElementById("challengeText"),
+  pipeCountText: document.getElementById("pipeCountText"),
   quickStartBtn: document.getElementById("quickStartBtn"),
+  viewPipeBtn: document.getElementById("viewPipeBtn"),
   joinWaitingBtn: document.getElementById("joinWaitingBtn"),
   waitingStatus: document.getElementById("waitingStatus"),
   soundBtn: document.getElementById("soundBtn"),
@@ -587,24 +598,32 @@ const els = {
   finalAway: document.getElementById("finalAway"),
   finalRank: document.getElementById("finalRank"),
   resultCode: document.getElementById("resultCode"),
-  downloadPdfBtn: document.getElementById("downloadPdfBtn"),
-  pdfUploadInput: document.getElementById("pdfUploadInput"),
-  pdfDropZone: document.getElementById("pdfDropZone"),
-  pdfImportStatus: document.getElementById("pdfImportStatus"),
   resetBtn: document.getElementById("resetBtn"),
-  leaderBody: document.getElementById("leaderBody"),
-  clearLeaderboardBtn: document.getElementById("clearLeaderboardBtn"),
-  exportCsvBtn: document.getElementById("exportCsvBtn"),
   introPlayBtn: document.getElementById("introPlayBtn"),
-  toast: document.getElementById("toast")
+  toast: document.getElementById("toast"),
+  pipePuzzle: document.getElementById("pipePuzzle"),
+  pipeBoard: document.getElementById("pipeBoard"),
+  pipeEarnedText: document.getElementById("pipeEarnedText"),
+  pipeMovesText: document.getElementById("pipeMovesText"),
+  pipeValveText: document.getElementById("pipeValveText"),
+  pipeStatusText: document.getElementById("pipeStatusText"),
+  pipeVictory: document.getElementById("pipeVictory"),
+  waterReservoir: document.getElementById("waterReservoir"),
+  fishTank: document.getElementById("fishTank"),
+  fishTankWater: document.getElementById("fishTankWater"),
+  fishFillText: document.getElementById("fishFillText"),
+  fishCharacter: document.getElementById("fishCharacter"),
+  fishThanks: document.getElementById("fishThanks"),
+  fishRescueStatus: document.getElementById("fishRescueStatus"),
+  shufflePipeBtn: document.getElementById("shufflePipeBtn"),
+  openResultBtn: document.getElementById("openResultBtn")
 };
 
-let importedPdfRows = [];
 function usingLanServer() { return false; }
-function normalizeRoomCode() { return "PDF"; }
-function getDesiredRoomCode() { return "PDF"; }
+function normalizeRoomCode() { return "LIVE"; }
+function getDesiredRoomCode() { return "LIVE"; }
 function joinLanRoom() { return false; }
-function refreshLanLeaderboard() { renderLeaderboard(); }
+function refreshLanLeaderboard() {}
 function bootLanClient() {}
 function updateConnectionStatus() {}
 let introAcknowledged = true;
@@ -689,6 +708,7 @@ function bootCompetitionClient() {
     if (payload?.gameState && !reconnectRestoreApplied) {
       const restored = payload.gameState;
       state = { ...freshState(), ...restored, playerName: state.playerName || payload.teamName || restored.playerName };
+      state.liveResultSent = Boolean(payload?.resultSubmitted || state.liveResultSent);
       reconnectRestoreApplied = true;
       localStorage.setItem(stateKey, JSON.stringify(state));
       renderAll();
@@ -696,8 +716,10 @@ function bootCompetitionClient() {
       showToast("Đã khôi phục phiên chơi của nhóm từ server.");
       setWaitingStatus(state.finished ? "Đã khôi phục kết quả đã hoàn thành" : "Đã khôi phục tiến trình · sẵn sàng tiếp tục", "ok");
     } else {
+      state.liveResultSent = Boolean(payload?.resultSubmitted || state.liveResultSent);
       setWaitingStatus("Đã vào phòng chờ · chờ admin bắt đầu", "pending");
     }
+    if (state.finished && !state.liveResultSent) setTimeout(() => submitLiveResult({ silent: true }), 100);
     updateStartGate();
   });
   competitionSocket.on("team-join-error", payload => {
@@ -732,6 +754,14 @@ function bootCompetitionClient() {
     if (!state.finished) resetGame({ keepName: true, silent: true });
     setWaitingStatus("Admin đã reset phòng chờ · hãy tham gia lại", "pending");
     updateStartGate();
+  });
+  competitionSocket.on("team-result-accepted", payload => {
+    if (!state.finished) return;
+    state.liveResultSent = true;
+    localStorage.setItem(stateKey, JSON.stringify(state));
+    renderCertificate();
+    setWaitingStatus("Kết quả đã được gửi lên bảng xếp hạng admin", "ok");
+    if (payload?.resultCode) showToast("Kết quả đã tự động cập nhật trên trang Ranking.");
   });
 }
 
@@ -904,73 +934,8 @@ function handleQuestionTimeout() {
   markWrong(null, "timeout");
 }
 
-function getLeaderboard() {
-  try { return JSON.parse(localStorage.getItem(leaderboardKey) || "[]"); }
-  catch (_) { return []; }
-}
-
-function sortLeaderboard(rows) {
-  return [...rows].sort((a, b) =>
-    (b.score - a.score) ||
-    (a.timeSeconds - b.timeSeconds) ||
-    (a.mistakes - b.mistakes) ||
-    (b.bestStreak - a.bestStreak) ||
-    (a.submittedAt || "").localeCompare(b.submittedAt || "")
-  );
-}
-
-function saveLeaderboardResult() {
-  // PDF Ranking mode: không tự thêm vào BXH. Nhóm cần tải PDF và người tổng hợp upload PDF vào bảng xếp hạng.
-  state.submittedLocal = true;
-  state.submissionId = state.submissionId || `${Date.now()}-${state.seed}`;
-}
-
-function renderLeaderboard() {
-  if (!els.leaderBody) return;
-  const rows = sortLeaderboard(getLeaderboard());
-  if (!rows.length) {
-    els.leaderBody.innerHTML = `<tr><td colspan="11">Chưa import phiếu kết quả PDF nào.</td></tr>`;
-    return;
-  }
-  els.leaderBody.innerHTML = rows.map((row, index) => `
-    <tr>
-      <td><strong>#${index + 1}</strong></td>
-      <td>${escapeHtml(row.teamName)}</td>
-      <td><strong>${row.score}</strong></td>
-      <td>${formatTime(row.timeSeconds)}</td>
-      <td>${row.correct ?? "--"}</td>
-      <td>${row.mistakes}</td>
-      <td>${row.bestStreak}</td>
-      <td>${row.hints ?? 0}</td>
-      <td>${row.timeouts ?? 0}</td>
-      <td>${row.awayCount}</td>
-      <td>${escapeHtml(row.rank || "--")}</td>
-    </tr>
-  `).join("");
-}
-
-function escapeHtml(text) {
-  return String(text ?? "").replace(/[&<>'"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[ch]));
-}
-
-function exportLeaderboardCsv() {
-  const rows = sortLeaderboard(getLeaderboard());
-  if (!rows.length) return showToast("BXH chưa có dữ liệu để xuất.");
-  const headers = ["Hang", "Nhom", "Diem", "Thoi gian giay", "Dung", "Sai", "Combo", "Goi y", "Het gio", "Roi tab", "Rank", "Nop luc"];
-  const lines = [headers, ...rows.map((r, i) => [i + 1, r.teamName, r.score, r.timeSeconds, r.correct, r.mistakes, r.bestStreak, r.hints, r.timeouts, r.awayCount, r.rank, r.submittedAt])]
-    .map(row => row.map(value => `"${String(value ?? "").replaceAll('"', '""')}"`).join(","));
-  const blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "bang-xep-hang-pdf-mln131.csv";
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function getCurrentResultRow() {
   return {
-    id: state.submissionId || `${Date.now()}-${state.seed}`,
     teamName: normalizeName(state.playerName),
     score: calcScore(),
     timeSeconds: getTotalTimeSeconds(),
@@ -980,179 +945,81 @@ function getCurrentResultRow() {
     hints: state.hints,
     timeouts: state.timeouts,
     awayCount: state.awayCount,
+    pipeMoves: state.pipeMoves,
     rank: getRank(calcScore(), getTotalTimeSeconds(), state.mistakes, state.bestStreak),
     resultCode: state.resultCode || makeResultCode(),
-    seed: state.seed,
     submittedAt: new Date().toISOString()
   };
 }
 
-function resultRowToPdfText(row) {
-  return [
-    "VDH_RESULT_START",
-    `TEAM=${row.teamName}`,
-    `SCORE=${row.score}`,
-    `TIME_SECONDS=${row.timeSeconds}`,
-    `CORRECT=${row.correct}`,
-    `MISTAKES=${row.mistakes}`,
-    `BEST_STREAK=${row.bestStreak}`,
-    `HINTS=${row.hints}`,
-    `TIMEOUTS=${row.timeouts}`,
-    `AWAY_COUNT=${row.awayCount}`,
-    `RANK=${row.rank}`,
-    `RESULT_CODE=${row.resultCode}`,
-    `SEED=${row.seed}`,
-    `SUBMITTED_AT=${row.submittedAt}`,
-    "VDH_RESULT_END"
-  ].join("\n");
-}
-
-function safeFilename(text) {
-  return String(text || "nhom").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9-_]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "nhom";
-}
-
-function downloadResultPdf() {
-  if (!state.finished) return showToast("Hoàn thành thử thách trước khi tải phiếu PDF.");
-  const jsPDFCtor = window.jspdf?.jsPDF;
-  if (!jsPDFCtor) return showToast("Không tải được thư viện tạo PDF. Hãy kiểm tra Internet rồi tải lại trang.");
-  const row = getCurrentResultRow();
-  const doc = new jsPDFCtor({ unit: "mm", format: "a4" });
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("PHIEU KET QUA - VIET NAM DONG HANH", 20, 22);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(11);
-  doc.text("MLN131 - Song tot doi, dep dao - Ton giao dong hanh cung dan toc", 20, 32);
-  doc.setDrawColor(255, 157, 66);
-  doc.line(20, 38, 190, 38);
-  const lines = [
-    ["Nhom", row.teamName],
-    ["Diem", String(row.score)],
-    ["Thoi gian", formatTime(row.timeSeconds) + ` (${row.timeSeconds}s)`],
-    ["So cau dung", String(row.correct)],
-    ["So cau sai", String(row.mistakes)],
-    ["Combo tot nhat", String(row.bestStreak)],
-    ["Goi y", String(row.hints)],
-    ["Het gio", String(row.timeouts)],
-    ["Roi tab", String(row.awayCount)],
-    ["Rank", row.rank],
-    ["Ma xac thuc", row.resultCode],
-    ["Thoi diem tao", row.submittedAt]
-  ];
-  let y = 52;
-  doc.setFontSize(12);
-  lines.forEach(([label, value]) => {
-    doc.setFont("helvetica", "bold");
-    doc.text(`${label}:`, 20, y);
-    doc.setFont("helvetica", "normal");
-    doc.text(String(value), 68, y);
-    y += 8;
-  });
-  doc.setFontSize(9);
-  doc.setTextColor(120);
-  doc.text("Khong sua noi dung ben duoi. Website se doc khoi du lieu nay de xep hang.", 20, y + 8);
-  doc.setFont("courier", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(40);
-  doc.text(resultRowToPdfText(row), 20, y + 18);
-  doc.save(`ket-qua-${safeFilename(row.teamName)}-${row.resultCode}.pdf`);
-}
-
-function updatePdfImportStatus(message) {
-  if (els.pdfImportStatus) els.pdfImportStatus.textContent = message;
-}
-
-function parseResultText(text, fileName = "") {
-  const start = text.indexOf("VDH_RESULT_START");
-  const end = text.indexOf("VDH_RESULT_END");
-  if (start === -1 || end === -1 || end <= start) throw new Error("PDF không phải phiếu kết quả hợp lệ.");
-  const block = text.slice(start, end).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const data = {};
-  block.forEach(line => {
-    const idx = line.indexOf("=");
-    if (idx > -1) data[line.slice(0, idx)] = line.slice(idx + 1);
-  });
-  const row = {
-    id: data.RESULT_CODE || `${fileName}-${Date.now()}`,
-    teamName: data.TEAM || fileName || "Ẩn danh",
-    score: Number(data.SCORE || 0),
-    timeSeconds: Number(data.TIME_SECONDS || 0),
-    correct: Number(data.CORRECT || 0),
-    mistakes: Number(data.MISTAKES || 0),
-    bestStreak: Number(data.BEST_STREAK || 0),
-    hints: Number(data.HINTS || 0),
-    timeouts: Number(data.TIMEOUTS || 0),
-    awayCount: Number(data.AWAY_COUNT || 0),
-    rank: data.RANK || "--",
-    resultCode: data.RESULT_CODE || "--",
-    submittedAt: data.SUBMITTED_AT || new Date().toISOString(),
-    fileName
-  };
-  if (!row.score || !row.teamName) throw new Error("Thiếu điểm hoặc tên nhóm trong PDF.");
-  return row;
-}
-
-async function extractTextFromPdf(file) {
-  if (!window.pdfjsLib) throw new Error("Không tải được thư viện đọc PDF. Hãy kiểm tra Internet rồi tải lại trang.");
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  const buffer = await file.arrayBuffer();
-  const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
-  const texts = [];
-  for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
-    const page = await pdf.getPage(pageNo);
-    const content = await page.getTextContent();
-    texts.push(content.items.map(item => item.str).join("\n"));
+function submitLiveResult(options = {}) {
+  const { silent = false } = options;
+  if (!state.finished) return false;
+  if (state.adminPipeTest || isAdminPipeTestName()) {
+    state.liveResultSent = true;
+    localStorage.setItem(stateKey, JSON.stringify(state));
+    renderCertificate();
+    setWaitingStatus("Chế độ test ống nước · không ghi vào Ranking", "ok");
+    if (!silent) showToast("Chế độ MLN131 ADMIN: kết quả test không được ghi vào bảng xếp hạng.");
+    return true;
   }
-  return texts.join("\n");
-}
+  if (!competitionSocket?.connected || !teamJoinedWaiting || !state.playerName) {
+    state.liveResultSent = false;
+    localStorage.setItem(stateKey, JSON.stringify(state));
+    renderCertificate();
+    if (!silent) showToast("Đang mất kết nối. Kết quả sẽ tự gửi khi nhóm kết nối lại.");
+    return false;
+  }
 
-async function importPdfFiles(files) {
-  const pdfFiles = Array.from(files || []).filter(file => /\.pdf$/i.test(file.name) || file.type === "application/pdf");
-  if (!pdfFiles.length) return showToast("Hãy chọn file PDF kết quả.");
-  updatePdfImportStatus(`Đang đọc ${pdfFiles.length} file PDF...`);
-  const existing = getLeaderboard();
-  const byId = new Map(existing.map(row => [row.id, row]));
-  let imported = 0;
-  let failed = 0;
-  for (const file of pdfFiles) {
-    try {
-      const text = await extractTextFromPdf(file);
-      const row = parseResultText(text, file.name);
-      byId.set(row.id, row);
-      imported += 1;
-    } catch (error) {
-      failed += 1;
-      console.warn("Không import được PDF", file.name, error);
+  competitionSocket.emit("team-finish", {
+    teamName: state.playerName,
+    gameState: state,
+    result: getCurrentResultRow()
+  }, response => {
+    if (!response?.ok) {
+      state.liveResultSent = false;
+      localStorage.setItem(stateKey, JSON.stringify(state));
+      renderCertificate();
+      if (!silent) showToast(response?.message || "Chưa gửi được kết quả. Hệ thống sẽ thử lại khi kết nối ổn định.");
+      return;
     }
-  }
-  const rows = sortLeaderboard(Array.from(byId.values())).slice(0, 100);
-  localStorage.setItem(leaderboardKey, JSON.stringify(rows));
-  renderLeaderboard();
-  updatePdfImportStatus(`Đã import ${imported} file PDF${failed ? `, lỗi ${failed} file` : ""}.`);
-  showToast(`Đã cập nhật bảng xếp hạng từ ${imported} PDF.`);
-}
-
-function setupPdfUpload() {
-  if (!els.pdfDropZone || !els.pdfUploadInput) return;
-  els.pdfDropZone.addEventListener("click", () => els.pdfUploadInput.click());
-  els.pdfUploadInput.addEventListener("change", () => importPdfFiles(els.pdfUploadInput.files));
-  ["dragenter", "dragover"].forEach(eventName => {
-    els.pdfDropZone.addEventListener(eventName, event => {
-      event.preventDefault();
-      els.pdfDropZone.classList.add("dragover");
-    });
+    state.liveResultSent = true;
+    localStorage.setItem(stateKey, JSON.stringify(state));
+    renderCertificate();
+    setWaitingStatus("Kết quả đã được gửi lên bảng xếp hạng admin", "ok");
+    if (!silent) showToast("Kết quả đã tự động cập nhật trên trang Ranking.");
   });
-  ["dragleave", "drop"].forEach(eventName => {
-    els.pdfDropZone.addEventListener(eventName, event => {
-      event.preventDefault();
-      els.pdfDropZone.classList.remove("dragover");
-    });
-  });
-  els.pdfDropZone.addEventListener("drop", event => importPdfFiles(event.dataTransfer.files));
+  return true;
 }
 
 function normalizeName(name) {
   return (name || "Ẩn danh").trim().replace(/\s+/g, " ").slice(0, 32);
+}
+
+const ADMIN_PIPE_TEST_NAME = "MLN131 ADMIN";
+function isAdminPipeTestName(name = state.playerName) {
+  return normalizeName(name).toLocaleUpperCase("vi") === ADMIN_PIPE_TEST_NAME;
+}
+
+function prepareAdminPipeTestMode() {
+  if (!isAdminPipeTestName()) return false;
+  state.adminPipeTest = true;
+  state.finished = false;
+  state.liveResultSent = true;
+  state.solved = stations.map(station => station.challenges.map(() => true));
+  state.stationDone = stations.map(() => true);
+  state.hintUsed = stations.map(station => station.challenges.map(() => false));
+  state.correct = totalChallenges;
+  state.currentStation = stations.length - 1;
+  state.currentChallenge = stations.at(-1).challenges.length - 1;
+  state.questionKey = null;
+  state.questionStartedAt = null;
+  state.pipePuzzleUnlocked = true;
+  state.pipePuzzleSolved = false;
+  state.fishTankFill = 0;
+  initPipeRotations(true);
+  document.body.classList.add("admin-pipe-test");
+  return true;
 }
 
 function playTone(type) {
@@ -1218,6 +1085,13 @@ document.addEventListener("fullscreenchange", () => {
     showFullscreenGate();
   }
 });
+els.shufflePipeBtn?.addEventListener("click", () => {
+  if (!state.pipePuzzleUnlocked) return showToast(`Cần mở đủ 25 ống. Hiện có ${getEarnedPipeCount()}/25.`);
+  if (state.pipePuzzleSolved) return showToast("Đường ống đã thông, không cần xáo lại.");
+  if (confirm("Xáo lại toàn bộ đường ống? Số lượt xoay sẽ về 0.")) { initPipeRotations(true); persist(); renderPipePuzzle(); }
+});
+els.openResultBtn?.addEventListener("click", completePipeGame);
+
 document.addEventListener("visibilitychange", () => { if (document.hidden) reportAntiCheat("hidden"); });
 window.addEventListener("blur", () => reportAntiCheat("blur"));
 
@@ -1246,18 +1120,27 @@ async function beginGame(fromAdmin = false) {
     return;
   }
   normalizeTeamNameInput();
+  const adminPipeTest = isAdminPipeTestName();
   if (!state.started) {
     state.started = true;
     state.startAt = Date.now();
-    ensureQuestionTimer(true);
-    showToast(fromAdmin ? "Admin đã mở trận. Bắt đầu thi!" : "Hardcore mode: 55s/câu · đúng nhanh nhiều điểm · sai mất combo!");
+    if (adminPipeTest) {
+      prepareAdminPipeTestMode();
+      showToast("Chế độ test: đã bỏ qua quiz và mở thẳng màn cứu cá.");
+    } else {
+      ensureQuestionTimer(true);
+      showToast(fromAdmin ? "Admin đã mở trận. Bắt đầu thi!" : "Hardcore mode: 55s/câu · đúng nhanh nhiều điểm · sai mất combo!");
+    }
     if (!fromAdmin && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
+  } else if (adminPipeTest && !state.adminPipeTest) {
+    prepareAdminPipeTestMode();
   }
   persist();
-  document.getElementById("arena").scrollIntoView({ behavior: "smooth" });
   renderAll();
+  const target = adminPipeTest ? els.pipePuzzle : document.getElementById("arena");
+  setTimeout(() => target?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 }
 
 
@@ -1401,14 +1284,14 @@ function markCorrect(btn) {
   });
 
   const milestoneText = milestoneBonus ? ` · Thưởng mốc combo +${milestoneBonus}đ` : "";
-  els.feedback.textContent = `${c.explain} +${earned}đ (${seconds.toFixed(1)}s · tốc độ +${speedBonus}đ · combo +${comboBonus}đ${milestoneText}).`;
+  els.feedback.textContent = `${c.explain} +${earned}đ (${seconds.toFixed(1)}s · tốc độ +${speedBonus}đ · combo +${comboBonus}đ${milestoneText}). Nhận 1 ống nước · ${state.correct}/25.`;
   els.feedback.className = "feedback good";
 
   if (state.solved[stationIndex].every(Boolean)) {
     state.stationDone[stationIndex] = true;
     playTone("stamp");
     showToast(`Đóng dấu hộ chiếu: ${stations[stationIndex].stamp}`);
-    if (state.stationDone.every(Boolean)) finishGame();
+    if (state.stationDone.every(Boolean)) unlockPipePuzzle();
   } else {
     const next = state.solved[stationIndex].findIndex(v => !v);
     setTimeout(() => {
@@ -1465,13 +1348,456 @@ function useHint() {
   renderAll();
 }
 
+const PIPE_SIZE = 5;
+const DIRS = [[-1,0],[0,1],[1,0],[0,-1]];
+const OPP = [2,3,0,1];
+const BASE_CONNECTIONS = { straight:[0,2], corner:[0,1], end:[0] };
+
+// Một tuyến thắng duy nhất. Người chơi phải đưa nước qua ba van theo đúng
+// thứ tự trước khi tới bể cá. Các ô còn lại chỉ là nhánh gây nhiễu.
+const PIPE_ROUTE = [0,1,6,7,2,3,8,13,12,11,16,21,22,17,18,23,24];
+const PIPE_ROUTE_SET = new Set(PIPE_ROUTE);
+const PIPE_ROUTE_POSITION = new Map(PIPE_ROUTE.map((index, position) => [index, position]));
+const PIPE_VALVES = new Map([
+  [6,  { order:1, short:"Tôn trọng", label:"Tôn trọng khác biệt" }],
+  [13, { order:2, short:"Pháp luật", label:"Tuân thủ pháp luật" }],
+  [17, { order:3, short:"Đoàn kết", label:"Đại đoàn kết" }]
+]);
+const PIPE_DISTRACTORS = [
+  {t:"corner",r:0}, {t:"straight",r:1}, {t:"corner",r:2}, {t:"corner",r:1},
+  {t:"straight",r:0}, {t:"corner",r:3}, {t:"straight",r:1}, {t:"corner",r:0}
+];
+
+function pipeDirection(from, to) {
+  const fr=Math.floor(from/PIPE_SIZE), fc=from%PIPE_SIZE;
+  const tr=Math.floor(to/PIPE_SIZE), tc=to%PIPE_SIZE;
+  const dr=tr-fr, dc=tc-fc;
+  return DIRS.findIndex(([r,c]) => r===dr && c===dc);
+}
+function sameDirections(a,b){
+  return a.length===b.length && a.every(direction => b.includes(direction));
+}
+function tileForDirections(directions){
+  const dirs=[...directions].sort((a,b)=>a-b);
+  if(dirs.length===1) return {t:"end",r:dirs[0]};
+  if(dirs.length!==2) throw new Error("Cấu hình đường ống không hợp lệ");
+  if(OPP[dirs[0]]===dirs[1]) return {t:"straight",r:dirs.includes(0)?0:1};
+  for(let rotation=0;rotation<4;rotation++){
+    const candidate=BASE_CONNECTIONS.corner.map(d=>(d+rotation)%4).sort((a,b)=>a-b);
+    if(sameDirections(candidate,dirs)) return {t:"corner",r:rotation};
+  }
+  throw new Error("Không thể dựng góc ống");
+}
+const PIPE_SOLUTION = (() => {
+  let distractorIndex=0;
+  return Array.from({length:PIPE_SIZE*PIPE_SIZE},(_,index)=>{
+    const position=PIPE_ROUTE_POSITION.get(index);
+    if(position===undefined){
+      const tile=PIPE_DISTRACTORS[distractorIndex++ % PIPE_DISTRACTORS.length];
+      return {...tile,route:false,valve:null};
+    }
+    const directions=[];
+    if(position>0) directions.push(pipeDirection(index,PIPE_ROUTE[position-1]));
+    if(position<PIPE_ROUTE.length-1) directions.push(pipeDirection(index,PIPE_ROUTE[position+1]));
+    return {...tileForDirections(directions),route:true,valve:PIPE_VALVES.get(index)||null};
+  });
+})();
+
+// Chỉ dùng để điều khiển hiệu ứng cục bộ của từng ô. Không lưu vào session.
+let lastRenderedPipeEarned = null;
+let pendingPipeRotationAnimation = -1;
+let fishRescueTimer = null;
+let fishRescueRunning = false;
+let fishFinishScheduled = false;
+
+function initPipeRotations(force=false) {
+  if (!force && state.pipeRotations.length === PIPE_SOLUTION.length) return;
+  state.pipeRotations = PIPE_SOLUTION.map((tile, i) => {
+    let r = Math.floor(Math.random()*4);
+    if (tile.t === "straight") r %= 2;
+    if (r === tile.r) r = (r + 1) % (tile.t === "straight" ? 2 : 4);
+    return r;
+  });
+  state.pipeMoves = 0;
+  state.pipePuzzleSolved = false;
+}
+function pipeConnections(index, rotations=state.pipeRotations) {
+  const tile=PIPE_SOLUTION[index];
+  const rot=rotations[index] ?? 0;
+  return BASE_CONNECTIONS[tile.t].map(d => (d+rot)%4);
+}
+function getEarnedPipeCount() {
+  return Math.max(0, Math.min(PIPE_SOLUTION.length, Number(state.correct) || 0));
+}
+function getWaterPath() {
+  const earned = getEarnedPipeCount();
+  if (earned < 1 || state.pipeRotations.length !== PIPE_SOLUTION.length) return new Set();
+  const visited=new Set(); const queue=[0];
+  while(queue.length){
+    const i=queue.shift();
+    if(i >= earned || visited.has(i)) continue;
+    visited.add(i);
+    const row=Math.floor(i/PIPE_SIZE), col=i%PIPE_SIZE;
+    for(const d of pipeConnections(i)){
+      const [dr,dc]=DIRS[d], nr=row+dr,nc=col+dc;
+      if(nr<0||nc<0||nr>=PIPE_SIZE||nc>=PIPE_SIZE) continue;
+      const ni=nr*PIPE_SIZE+nc;
+      if(ni >= earned) continue;
+      if(pipeConnections(ni).includes(OPP[d]) && !visited.has(ni)) queue.push(ni);
+    }
+  }
+  return visited;
+}
+function expectedRouteConnections(index){
+  const position=PIPE_ROUTE_POSITION.get(index);
+  if(position===undefined) return [];
+  const directions=[];
+  if(position>0) directions.push(pipeDirection(index,PIPE_ROUTE[position-1]));
+  if(position<PIPE_ROUTE.length-1) directions.push(pipeDirection(index,PIPE_ROUTE[position+1]));
+  return directions.sort((a,b)=>a-b);
+}
+
+function getPipeValidation(){
+  const water=getWaterPath();
+  const orderedValves=[...PIPE_VALVES.keys()].sort((a,b)=>PIPE_ROUTE_POSITION.get(a)-PIPE_ROUTE_POSITION.get(b));
+  let valvePassed=0;
+  for(const valveIndex of orderedValves){
+    const valvePosition=PIPE_ROUTE_POSITION.get(valveIndex);
+    const reachedInOrder=PIPE_ROUTE.slice(0,valvePosition+1).every(index=>water.has(index));
+    if(!reachedInOrder) break;
+    valvePassed+=1;
+  }
+  if(getEarnedPipeCount() !== PIPE_SOLUTION.length || !state.pipePuzzleUnlocked){
+    return {solved:false,water,valvePassed,reason:"locked",leakIndex:-1};
+  }
+
+  for(const index of PIPE_ROUTE){
+    const actual=[...pipeConnections(index)].sort((a,b)=>a-b);
+    const expected=expectedRouteConnections(index);
+    if(!sameDirections(actual,expected)){
+      return {solved:false,water,valvePassed,reason:"route",leakIndex:index};
+    }
+  }
+
+  // Dòng nước không được rẽ sang bất kỳ ô gây nhiễu nào. Điều này loại bỏ
+  // mọi đường tắt dù chúng vô tình nối được tới ô cuối.
+  for(const index of water){
+    if(!PIPE_ROUTE_SET.has(index)){
+      return {solved:false,water,valvePassed,reason:"leak",leakIndex:index};
+    }
+  }
+
+  const valvesInOrder=valvePassed===orderedValves.length;
+  const reachesTank=water.has(PIPE_ROUTE.at(-1));
+  const allRouteWet=PIPE_ROUTE.every(index=>water.has(index));
+  return {
+    solved:reachesTank && allRouteWet && valvesInOrder,
+    water,
+    valvePassed,
+    reason:reachesTank && !valvesInOrder?"valves":"pending",
+    leakIndex:-1
+  };
+}
+
+function isPipeSolved(){
+  return getPipeValidation().solved;
+}
+function pipeSvg(type, rotation, wet, valve=null){
+  const paths={
+    straight:'<path d="M50 0 V100"/>',
+    corner:'<path d="M50 0 V50 H100"/>',
+    end:'<path d="M50 0 V58"/>'
+  };
+  const fittings={
+    straight:`<g class="pipe-fitting"><rect x="31" y="-2" width="38" height="12" rx="4"/><rect x="31" y="90" width="38" height="12" rx="4"/></g>`,
+    corner:`<g class="pipe-fitting"><rect x="31" y="-2" width="38" height="12" rx="4"/><rect x="90" y="31" width="12" height="38" rx="4"/></g>`,
+    end:`<g class="pipe-fitting"><rect x="31" y="-2" width="38" height="12" rx="4"/><circle cx="50" cy="62" r="17"/><circle class="pipe-valve-core" cx="50" cy="62" r="8"/></g>`
+  };
+  const bolts={
+    straight:`<g class="pipe-bolts"><circle cx="38" cy="5" r="2"/><circle cx="62" cy="5" r="2"/><circle cx="38" cy="95" r="2"/><circle cx="62" cy="95" r="2"/></g>`,
+    corner:`<g class="pipe-bolts"><circle cx="38" cy="5" r="2"/><circle cx="62" cy="5" r="2"/><circle cx="95" cy="38" r="2"/><circle cx="95" cy="62" r="2"/></g>`,
+    end:`<g class="pipe-bolts"><circle cx="38" cy="5" r="2"/><circle cx="62" cy="5" r="2"/><circle cx="50" cy="49" r="2"/><circle cx="50" cy="75" r="2"/></g>`
+  };
+  const gradientId=`pipe-metal-${type}-${rotation}`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" style="transform:rotate(${rotation*90}deg)">
+    <defs>
+      <linearGradient id="${gradientId}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#1f2529"/>
+        <stop offset=".22" stop-color="#8f9698"/>
+        <stop offset=".48" stop-color="#353c40"/>
+        <stop offset=".72" stop-color="#9ca2a2"/>
+        <stop offset="1" stop-color="#20272b"/>
+      </linearGradient>
+    </defs>
+    <g class="pipe-shadow">${paths[type]}</g>
+    <g class="pipe-metal" stroke="url(#${gradientId})">${paths[type]}</g>
+    <g class="pipe-core ${wet?'wet':''}">${paths[type]}</g>
+    ${fittings[type]}${bolts[type]}
+    ${valve ? `<g class="pipe-check-valve"><circle cx="50" cy="50" r="19"/><circle class="pipe-check-valve-inner" cx="50" cy="50" r="12"/><text x="50" y="55" text-anchor="middle">${valve.order}</text></g>` : ""}
+  </svg>${valve ? `<span class="pipe-valve-label"><b>VAN ${valve.order}</b><small>${valve.short}</small></span>` : ""}`;
+}
+function ensurePipeBoardTiles(){
+  if(!els.pipeBoard) return;
+  const current=[...els.pipeBoard.children];
+  const valid=current.length===PIPE_SOLUTION.length && current.every((node,i)=>node.dataset.pipeIndex===String(i));
+  if(valid) return;
+
+  els.pipeBoard.innerHTML='';
+  PIPE_SOLUTION.forEach((_,i)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.setAttribute('role','gridcell');
+    btn.dataset.pipeIndex=String(i);
+    btn.addEventListener('click',()=>rotatePipe(i));
+    els.pipeBoard.appendChild(btn);
+  });
+}
+
+function animatePipeCell(btn,kind){
+  if(!btn || typeof btn.animate!=='function') return;
+  // Hủy riêng animation tương tác cũ của ô này, không tác động các ô khác.
+  btn.getAnimations().forEach(anim=>{
+    if(anim.effect?.target===btn) anim.cancel();
+  });
+  const frames=kind==='rotate'
+    ? [
+        {transform:'scale(1)',filter:'brightness(1)'},
+        {transform:'scale(.93)',filter:'brightness(1.35)'},
+        {transform:'scale(1.035)',filter:'brightness(1.12)'},
+        {transform:'scale(1)',filter:'brightness(1)'}
+      ]
+    : [
+        {opacity:.25,transform:'scale(.72)',filter:'brightness(1.8)'},
+        {opacity:1,transform:'scale(1.055)',filter:'brightness(1.25)'},
+        {opacity:1,transform:'scale(1)',filter:'brightness(1)'}
+      ];
+  btn.animate(frames,{duration:kind==='rotate'?210:360,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+
+
+function updateFishTankVisual(fill = state.fishTankFill, rescued = state.pipePuzzleSolved) {
+  const value = Math.max(0, Math.min(100, Number(fill) || 0));
+  if (els.fishTank) {
+    els.fishTank.style.setProperty('--fish-fill', `${value}%`);
+    els.fishTank.classList.toggle('empty', value < 2 && !rescued);
+    els.fishTank.classList.toggle('filling', value >= 2 && value < 100 && !rescued);
+    els.fishTank.classList.toggle('rescued', rescued || value >= 100);
+  }
+  if (els.fishTankWater) els.fishTankWater.style.height = `${value}%`;
+  if (els.fishFillText) els.fishFillText.textContent = `${Math.round(value)}%`;
+  if (els.fishCharacter) {
+    const rise = value < 8 ? 7 : Math.min(58, 8 + value * .48);
+    els.fishCharacter.style.bottom = `${rise}%`;
+  }
+  if (els.fishThanks) els.fishThanks.classList.toggle('show', rescued || value >= 100);
+  if (els.fishRescueStatus) {
+    els.fishRescueStatus.textContent = rescued || value >= 100
+      ? 'Chú cá đã được cứu!'
+      : value > 0
+        ? `Đang bơm nước vào bể · ${Math.round(value)}%`
+        : 'Bể đang cạn · chú cá đang cần được cứu';
+  }
+}
+
+function scheduleFishResultFinish(delay = 2300) {
+  if (fishFinishScheduled || state.finished) return;
+  fishFinishScheduled = true;
+  setTimeout(() => {
+    fishFinishScheduled = false;
+    if (!state.finished && state.pipePuzzleSolved) finishGame();
+  }, delay);
+}
+
+function beginFishRescueSequence() {
+  if (state.finished) return;
+  if (state.pipePuzzleSolved) {
+    state.fishTankFill = 100;
+    updateFishTankVisual(100, true);
+    scheduleFishResultFinish(1200);
+    return;
+  }
+  if (fishRescueRunning) return;
+  fishRescueRunning = true;
+  let fill = Math.max(0, Math.min(99, Number(state.fishTankFill) || 0));
+  const startedAt = performance.now();
+  const startFill = fill;
+  const duration = Math.max(1800, 5200 * (1 - startFill / 100));
+  let lastSavedBucket = Math.floor(fill / 10);
+
+  els.pipeBoard?.classList.add('pipe-connected');
+  if (els.pipeStatusText) els.pipeStatusText.textContent = `Đường ống đã thông · đang cứu chú cá ${Math.round(fill)}%`;
+  updateFishTankVisual(fill, false);
+  showToast('Đường ống đã thông! Nước đang chảy vào bể cá.');
+
+  clearInterval(fishRescueTimer);
+  fishRescueTimer = setInterval(() => {
+    const ratio = Math.min(1, (performance.now() - startedAt) / duration);
+    // Nhịp tăng hơi chậm ở đầu và nhanh dần để tạo cảm giác nước đang dâng thật.
+    fill = startFill + (100 - startFill) * (1 - Math.pow(1 - ratio, 1.55));
+    state.fishTankFill = Math.min(100, fill);
+    updateFishTankVisual(state.fishTankFill, false);
+    if (els.pipeStatusText) els.pipeStatusText.textContent = `Nước đang đầy bể cá · ${Math.round(state.fishTankFill)}%`;
+
+    const bucket = Math.floor(state.fishTankFill / 10);
+    if (bucket !== lastSavedBucket) {
+      lastSavedBucket = bucket;
+      persist();
+    }
+
+    if (ratio >= 1) {
+      clearInterval(fishRescueTimer);
+      fishRescueTimer = null;
+      fishRescueRunning = false;
+      state.fishTankFill = 100;
+      state.pipePuzzleSolved = true;
+      addScore(1500);
+      persist();
+      updateFishTankVisual(100, true);
+      els.pipeBoard?.classList.add('solved');
+      if (els.pipeStatusText) els.pipeStatusText.textContent = 'Đã cứu chú cá · đang tổng kết kết quả';
+      if (els.shufflePipeBtn) {
+        els.shufflePipeBtn.disabled = true;
+        els.shufflePipeBtn.textContent = 'Chú cá đã được cứu';
+      }
+      playTone('stamp');
+      showToast('🐟 Cảm ơn bạn nhé! Chú cá đã được cứu.');
+      renderCertificate();
+      scheduleFishResultFinish(2600);
+    }
+  }, 70);
+}
+
+function renderPipePuzzle(){
+  if(!els.pipePuzzle||!els.pipeBoard) return;
+  const earned=getEarnedPipeCount();
+  const fullyUnlocked=earned===PIPE_SOLUTION.length;
+
+  els.pipePuzzle.classList.remove('hidden');
+  initPipeRotations();
+  if(fullyUnlocked && !state.pipePuzzleUnlocked) state.pipePuzzleUnlocked=true;
+
+  els.pipeCountText && (els.pipeCountText.textContent=`${earned}/25`);
+  els.pipeEarnedText && (els.pipeEarnedText.textContent=`${earned}/25`);
+  els.pipeMovesText && (els.pipeMovesText.textContent=state.pipeMoves);
+
+  const validation=getPipeValidation();
+  els.pipeValveText && (els.pipeValveText.textContent=`${validation.valvePassed}/3`);
+  const water=validation.water;
+  const connected=validation.solved;
+  const rescued=state.pipePuzzleSolved;
+  const previousEarned=lastRenderedPipeEarned;
+
+  if (!connected && !rescued && state.fishTankFill > 0 && !fishRescueRunning) {
+    state.fishTankFill = 0;
+  }
+  if (rescued) state.fishTankFill = 100;
+  updateFishTankVisual(state.fishTankFill, rescued);
+
+  ensurePipeBoardTiles();
+  const buttons=[...els.pipeBoard.children];
+
+  PIPE_SOLUTION.forEach((tile,i)=>{
+    const btn=buttons[i];
+    const revealed=i<earned;
+
+    if(!revealed){
+      const changed=btn.dataset.mode!=='locked';
+      btn.className='pipe-tile pipe-locked';
+      btn.disabled=true;
+      btn.setAttribute('aria-label',`Ô ống số ${i+1} chưa mở`);
+      if(changed) btn.innerHTML=`<span class="pipe-lock-content"><b>🔒</b><small>${String(i+1).padStart(2,'0')}</small></span>`;
+      btn.dataset.mode='locked';
+      btn.dataset.rotation='';
+      btn.dataset.wet='false';
+      return;
+    }
+
+    const rotation=state.pipeRotations[i];
+    const wet=water.has(i);
+    const needsRedraw=
+      btn.dataset.mode!=='revealed' ||
+      btn.dataset.rotation!==String(rotation) ||
+      btn.dataset.wet!==String(wet);
+
+    btn.className=`pipe-tile pipe-revealed ${wet?'watered':''} ${tile.valve?'pipe-valve-tile':''}`;
+    btn.disabled=connected || rescued || fishRescueRunning;
+    btn.setAttribute('aria-label',tile.valve
+      ? `Van ${tile.valve.order}: ${tile.valve.label}. Bấm để xoay 90 độ`
+      : `Mảnh ống số ${i+1}, bấm để xoay 90 độ`);
+    if(needsRedraw) btn.innerHTML=pipeSvg(tile.t,rotation,wet,tile.valve);
+    btn.dataset.mode='revealed';
+    btn.dataset.rotation=String(rotation);
+    btn.dataset.wet=String(wet);
+
+    const newlyUnlocked=previousEarned!==null && i>=previousEarned && i<earned;
+    if(newlyUnlocked) animatePipeCell(btn,'unlock');
+    if(i===pendingPipeRotationAnimation) animatePipeCell(btn,'rotate');
+  });
+
+  lastRenderedPipeEarned=earned;
+  pendingPipeRotationAnimation=-1;
+
+  if(els.pipeStatusText){
+    els.pipeStatusText.textContent=rescued
+      ? 'Đã cứu chú cá · đang mở kết quả'
+      : connected
+        ? `Nước đang đầy bể cá · ${Math.round(state.fishTankFill)}%`
+        : fullyUnlocked
+          ? validation.reason==='leak'
+            ? `Đang rò nước gần ô ${validation.leakIndex+1} · cần qua đủ 3 van`
+            : `Đã mở ${validation.valvePassed}/3 van · tìm tuyến duy nhất tới bể cá`
+          : `Đã mở ${earned}/25`;
+  }
+  if(els.shufflePipeBtn){
+    els.shufflePipeBtn.disabled=!fullyUnlocked || connected || rescued || fishRescueRunning;
+    els.shufflePipeBtn.textContent=rescued
+      ? 'Chú cá đã được cứu'
+      : connected
+        ? 'Đang bơm nước vào bể cá'
+        : fullyUnlocked
+          ? 'Xáo lại đường ống'
+          : `Còn ${25-earned} ống chưa mở`;
+  }
+  if (els.pipeVictory) els.pipeVictory.classList.add('hidden');
+  els.pipeBoard.classList.toggle('solved',rescued);
+  els.pipeBoard.classList.toggle('pipe-connected',connected && !rescued);
+  els.pipeBoard.classList.remove('pipe-hard-mode');
+  els.pipeBoard.classList.add('pipe-flow-mode');
+  els.pipeBoard.style.setProperty('--earned-pipes', earned);
+
+  if (connected && !rescued) setTimeout(beginFishRescueSequence, 0);
+  if (rescued && !state.finished) scheduleFishResultFinish(1200);
+}
+function rotatePipe(index){
+  if(state.pipePuzzleSolved || fishRescueRunning || isPipeSolved() || index<0 || index>=getEarnedPipeCount()) return;
+  const mod=PIPE_SOLUTION[index].t==='straight'?2:4;
+  state.pipeRotations[index]=(state.pipeRotations[index]+1)%mod;
+  state.pipeMoves+=1;
+  pendingPipeRotationAnimation=index;
+  playTone('click');
+  persist();
+  renderPipePuzzle();
+}
+
+function unlockPipePuzzle(){
+  if(state.pipePuzzleUnlocked) return;
+  state.pipePuzzleUnlocked=true; initPipeRotations(); persist(); renderAll();
+  showToast('Đã thu thập đủ 25 ống nước! Toàn bộ đường ống đã được mở.');
+  setTimeout(()=>els.pipePuzzle?.scrollIntoView({behavior:'smooth'}),700);
+}
+function completePipeGame(){
+  if(!state.pipePuzzleSolved) return showToast('Hãy dẫn nước vào bể và cứu chú cá trước.');
+  finishGame();
+}
+
 function finishGame() {
   if (state.finished) return;
   state.finished = true;
   state.elapsedBeforeFinish = Math.floor((Date.now() - state.startAt) / 1000);
   state.resultCode = makeResultCode();
-  saveLeaderboardResult();
+  state.liveResultSent = false;
   persist();
+  submitLiveResult();
   setTimeout(() => document.getElementById("certificate").scrollIntoView({ behavior: "smooth" }), 900);
 }
 
@@ -1517,6 +1843,7 @@ function renderProgress() {
   els.progressText.textContent = `${done}/5 dấu`;
   els.progressBar.style.width = `${(done / stations.length) * 100}%`;
   els.challengeText.textContent = `${solved}/${totalChallenges}`;
+  if (els.pipeCountText) els.pipeCountText.textContent = `${state.correct}/25`;
   els.mistakeText.textContent = state.mistakes;
   els.scoreText.textContent = calcScore();
   els.comboText.textContent = state.streak;
@@ -1535,7 +1862,7 @@ function renderProgress() {
 function renderCertificate() {
   const time = getTotalTimeSeconds();
   const score = calcScore();
-  const rank = getRank(score, time, state.mistakes, state.bestStreak);
+  const rank = state.adminPipeTest ? "TEST · Không xếp hạng" : getRank(score, time, state.mistakes, state.bestStreak);
   els.finalPlayer.textContent = state.finished ? normalizeName(state.playerName) : normalizeName(els.playerName.value || state.playerName);
   els.finalTime.textContent = state.finished ? formatTime(time) : "--:--";
   els.finalScore.textContent = state.finished ? score : "--";
@@ -1548,18 +1875,24 @@ function renderCertificate() {
   els.finalRank.textContent = rank;
   els.resultCode.textContent = state.finished ? (state.resultCode || makeResultCode()) : "VDH-CHUA-MO";
   els.certStatus.textContent = state.finished
-    ? "Hoàn thành! Hãy tải phiếu kết quả PDF rồi nộp file PDF vào bảng xếp hạng bên dưới."
-    : `Bạn đã hoàn thành ${solvedCount()}/${totalChallenges} thử thách. Hoàn thành đủ 25 thử thách để mở chứng nhận.`;
-  if (els.downloadPdfBtn) els.downloadPdfBtn.disabled = !state.finished;
+    ? state.adminPipeTest
+      ? "Hoàn thành chế độ test đường ống. Kết quả không được gửi lên Ranking."
+      : state.liveResultSent
+      ? "Hoàn thành! Kết quả đã được gửi tự động và cập nhật trên trang Ranking của admin."
+      : competitionSocket?.connected && teamJoinedWaiting
+        ? "Hoàn thành! Hệ thống đang gửi kết quả lên trang Ranking của admin..."
+        : "Hoàn thành! Kết quả đang được lưu trên máy và sẽ tự gửi khi kết nối lại server."
+    : `Bạn đã hoàn thành ${solvedCount()}/${totalChallenges} thử thách. Hoàn thành 25 thử thách, dẫn nước đầy bể cá 100% để mở bảng kết quả.`;
 }
 
 function renderAll() {
+  document.body.classList.toggle("admin-pipe-test", Boolean(state.adminPipeTest));
   renderStation();
   renderMap();
   renderPassport();
   renderProgress();
   renderCertificate();
-  renderLeaderboard();
+  renderPipePuzzle();
 }
 
 function updateTimer() {
@@ -1572,6 +1905,11 @@ function updateTimer() {
 
 function resetGame(options = {}) {
   const { keepName = false, silent = false } = options;
+  clearInterval(fishRescueTimer);
+  fishRescueTimer = null;
+  fishRescueRunning = false;
+  fishFinishScheduled = false;
+  lastRenderedPipeEarned = null;
   const previousName = normalizeName(els.playerName.value || state.playerName);
   state = freshState();
   state.playerName = keepName && previousName !== "Ẩn danh" ? previousName : "";
@@ -1594,7 +1932,7 @@ function endCurrentRun() {
     return;
   }
   const solved = solvedCount();
-  const ok = confirm(`Kết thúc lượt hiện tại? Nhóm đang hoàn thành ${solved}/${totalChallenges} câu. Kết quả chưa hoàn thành sẽ không có phiếu PDF.`);
+  const ok = confirm(`Kết thúc lượt hiện tại? Nhóm đang hoàn thành ${solved}/${totalChallenges} câu. Kết quả chưa hoàn thành sẽ không được gửi lên bảng xếp hạng.`);
   if (!ok) return;
   resetGame({ keepName: false, silent: true });
   showToast("Đã kết thúc lượt đang chơi. Kết quả chưa hoàn thành không được ghi nhận.");
@@ -1635,6 +1973,10 @@ bootCompetitionClient();
 els.joinWaitingBtn?.addEventListener("click", registerWaitingTeam);
 els.startBtn.addEventListener("click", startGame);
 els.quickStartBtn.addEventListener("click", startGame);
+els.viewPipeBtn?.addEventListener("click", () => {
+  els.pipePuzzle?.scrollIntoView({ behavior: "smooth", block: "start" });
+  showToast(`Đã mở ${getEarnedPipeCount()}/25 ống nước.`);
+});
 els.soundBtn.addEventListener("click", () => {
   audioOn = !audioOn;
   els.soundBtn.textContent = `Âm thanh: ${audioOn ? "bật" : "tắt"}`;
@@ -1672,7 +2014,6 @@ document.querySelectorAll(".hotspot").forEach(btn => {
     renderAll();
   });
 });
-els.downloadPdfBtn?.addEventListener("click", downloadResultPdf);
 els.resetBtn.addEventListener("click", () => {
   if (confirm("Reset lượt chơi và quay về màn nhập tên nhóm?")) resetGame({ keepName: false });
 });
@@ -1681,13 +2022,6 @@ els.resetStartBtn?.addEventListener("click", () => {
 });
 els.endGameBtn?.addEventListener("click", endCurrentRun);
 els.endPanelBtn?.addEventListener("click", endCurrentRun);
-if (els.clearLeaderboardBtn) els.clearLeaderboardBtn.addEventListener("click", () => {
-  if (!confirm("Xóa toàn bộ bảng xếp hạng đã import trên trình duyệt này?")) return;
-  localStorage.removeItem(leaderboardKey);
-  renderLeaderboard();
-  updatePdfImportStatus("Đã xóa danh sách PDF đã import.");
-});
-if (els.exportCsvBtn) els.exportCsvBtn.addEventListener("click", exportLeaderboardCsv);
 els.playerName.addEventListener("input", () => {
   if (!state.finished) {
     state.playerName = normalizeName(els.playerName.value);
@@ -1695,6 +2029,13 @@ els.playerName.addEventListener("input", () => {
     renderCertificate();
   }
 });
+
+els.shufflePipeBtn?.addEventListener("click", () => {
+  if (!state.pipePuzzleUnlocked) return showToast(`Cần mở đủ 25 ống. Hiện có ${getEarnedPipeCount()}/25.`);
+  if (state.pipePuzzleSolved) return showToast("Đường ống đã thông, không cần xáo lại.");
+  if (confirm("Xáo lại toàn bộ đường ống? Số lượt xoay sẽ về 0.")) { initPipeRotations(true); persist(); renderPipePuzzle(); }
+});
+els.openResultBtn?.addEventListener("click", completePipeGame);
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && state.started && !state.finished) {
@@ -1711,7 +2052,6 @@ document.addEventListener("visibilitychange", () => {
 });
 
 blockCopyPaste();
-setupPdfUpload();
 renderAll();
 updateTimer();
 setInterval(updateTimer, 1000);
